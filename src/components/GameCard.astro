@@ -1,75 +1,77 @@
 ---
+import { getCategoryMeta, siteConfig } from "../config/site";
 import type { Game } from "../lib/games";
 
-const { game, index = 0 } = Astro.props as { game: Game; index?: number };
-const codeNumber = String(index + 1).padStart(2, "0");
+const { game, wide = false } = Astro.props as { game: Game; wide?: boolean };
+const primaryCategory = getCategoryMeta(game.categories[0]);
 ---
 
-<article class="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#1E2438] bg-[#0C0E16]/90 transition duration-300 ease-out hover:-translate-y-1 hover:border-[#00F0FF]/55 hover:shadow-[0_14px_34px_-10px_rgba(0,0,0,0.85),0_0_20px_-4px_rgba(0,240,255,0.22)]">
+<article class="editorial-card group flex h-full flex-col">
   <a href={`/games/${game.id}`} class="flex h-full flex-col focus:outline-none">
-    <!-- Thumbnail Header (Image-first Hero Area) -->
-    <div class="relative aspect-[4/3] w-full overflow-hidden border-b border-[#1E2438]/80 bg-[#06070B]">
+    <!-- Thumbnail-first Visual -->
+    <div
+      class={`relative w-full overflow-hidden rounded-2xl border border-[#E4E2DA] bg-[#EFECE5] ${
+        wide ? "aspect-[4/3] lg:aspect-[21/10]" : "aspect-[4/3]"
+      }`}
+    >
       {game.thumbnail ? (
         <img
           src={game.thumbnail}
           alt={game.title}
           loading="lazy"
-          class="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.03]"
+          class="editorial-thumb h-full w-full object-cover"
         />
       ) : (
-        <div class="flex h-full flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-[#0C0E16] to-[#161A29] p-4 text-center" aria-hidden="true">
-          <span class="font-cyber text-2xl font-bold tracking-widest text-[#00F0FF]">NOEL</span>
-          <span class="text-xs font-bold tracking-widest text-[#9CA3B8]">{game.tags[0]}</span>
+        <div class="flex h-full flex-col items-center justify-center gap-1 bg-[#EFECE5] p-6 text-center" aria-hidden="true">
+          <span class="font-display text-xl font-bold text-[#242424]">{game.titleEn}</span>
         </div>
       )}
 
-      <!-- Subtle bottom vignette for depth -->
-      <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0C0E16]/80 to-transparent"></div>
-
-      <!-- Top-left index badge -->
-      <span class="font-mono-tech absolute top-3 left-3 rounded-md border border-[#1E2438] bg-[#06070B]/85 px-2.5 py-0.5 text-[11px] font-bold tracking-widest text-[#00F0FF] backdrop-blur-md transition group-hover:border-[#00F0FF]/40">
-        #{codeNumber}
-      </span>
-
-      {game.externalUrl && (
-        <span class="font-mono-tech absolute top-3 right-3 rounded-md border border-[#A855F7]/40 bg-[#06070B]/85 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-[#C084FC] backdrop-blur-md">
-          WEB APP ↗
+      {/* Minimal Badge (NEW only when flagged) */}
+      {game.isNew && (
+        <span class="font-display absolute top-3 left-3 rounded-full bg-[#FFD84D] px-2.5 py-0.5 text-[11px] font-bold tracking-wider text-[#242424]">
+          NEW
         </span>
       )}
     </div>
 
-    <!-- Card Body -->
-    <div class="flex flex-1 flex-col justify-between p-5">
+    <!-- Clean Editorial Metadata -->
+    <div class="mt-3.5 flex flex-1 flex-col justify-between px-0.5">
       <div>
-        <h3 class="text-lg font-extrabold leading-snug tracking-tight text-[#F4F6FB] transition duration-200 group-hover:text-[#00F0FF]">
-          {game.title}
-        </h3>
-        <p class="mt-2 line-clamp-2 min-h-10 text-xs leading-relaxed text-[#9CA3B8]">
-          {game.description}
+        <div class="flex items-start justify-between gap-3">
+          <h3 class="text-base font-bold leading-snug text-[#242424] transition-colors group-hover:text-[#5271FF]">
+            <span class="lang-ja">{game.title}</span>
+            <span class="lang-en font-display">{game.titleEn}</span>
+          </h3>
+          {primaryCategory && (
+            <span class="font-display mt-0.5 shrink-0 rounded-full border border-[#E4E2DA] bg-[#FFFFFF] px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-[#777770]">
+              {primaryCategory.labelEn}
+            </span>
+          )}
+        </div>
+
+        <p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#777770]">
+          <span class="lang-ja">{game.shortDescription}</span>
+          <span class="lang-en">{game.shortDescriptionEn}</span>
         </p>
-        <div class="mt-3 inline-flex items-center gap-1.5 rounded-md border border-[#00F0FF]/25 bg-[#00F0FF]/6 px-2.5 py-1 text-[11px] font-medium text-[#9CA3B8]">
-          <span class="size-1.5 rounded-full bg-[#00F0FF] shadow-[0_0_6px_#00F0FF]" aria-hidden="true"></span>
-          <span>
-            <strong class="font-mono-tech font-bold text-[#00F0FF]" data-play-count={game.id}>---</strong>人が遊びました
+      </div>
+
+      {siteConfig.features.showCounters && (
+        <div class="mt-3 flex items-center justify-between border-t border-[#EAE8E0] pt-2.5 text-[11px] text-[#777770]">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="size-1.5 rounded-full bg-[#5271FF]/70" aria-hidden="true"></span>
+            <span class="lang-ja">
+              <strong class="font-display font-semibold tabular-nums text-[#242424]" data-play-count={game.id}>---</strong>人がプレイ
+            </span>
+            <span class="lang-en">
+              <strong class="font-display font-semibold tabular-nums text-[#242424]" data-play-count={game.id}>---</strong> plays
+            </span>
+          </span>
+          <span class="font-display font-bold text-[#242424] opacity-70 transition group-hover:translate-x-0.5 group-hover:text-[#5271FF] group-hover:opacity-100">
+            PLAY →
           </span>
         </div>
-      </div>
-
-      <!-- Card Footer: Tags & PLAY CTA -->
-      <div class="mt-5 flex items-center justify-between gap-3 border-t border-[#1E2438]/80 pt-3.5">
-        <ul class="flex flex-wrap items-center gap-1.5" aria-label="カテゴリー">
-          {game.tags.slice(0, 2).map((tag) => (
-            <li class="rounded-md border border-[#1E2438] bg-[#111420] px-2 py-0.5 text-[11px] font-medium text-[#9CA3B8]">
-              #{tag}
-            </li>
-          ))}
-        </ul>
-
-        <span class="font-cyber inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#00F0FF]/45 bg-[#00F0FF]/10 px-3.5 py-1.5 text-xs font-bold tracking-wider text-[#00F0FF] transition duration-200 group-hover:border-[#00F0FF] group-hover:bg-[#00F0FF] group-hover:text-[#06070B] group-hover:shadow-[0_0_14px_rgba(0,240,255,0.4)]">
-          <span>PLAY</span>
-          <span aria-hidden="true" class="text-[10px]">▶</span>
-        </span>
-      </div>
+      )}
     </div>
   </a>
 </article>

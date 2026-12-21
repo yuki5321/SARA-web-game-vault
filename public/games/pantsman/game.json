@@ -1,13 +1,27 @@
 {
   "id": "pantsman",
   "title": "走れ！パンツマン - THE HERO",
+  "titleEn": "Run! Pantsman — THE HERO",
+  "shortDescription": "白ブリーフ校長がトイレ軍団に挑む、マント反射が熱い縦STG。",
+  "shortDescriptionEn": "A heroic principal in white briefs battles the evil toilet army.",
   "description": "白いブリーフを身にまとった校長先生「パンツマン」が、全校生徒のトイレットペーパーを奪った悪のトイレ軍団に立ち向かう縦スクロールシューティングゲームです。パチンコ攻撃、マント反射ガード、緊急回避ボムを駆使して全3ステージのボスを撃破しよう！",
+  "descriptionEn": "Principal 'Pantsman' dashes into action in white briefs and a red cape to reclaim the school's stolen toilet paper from the Evil Toilet Army! Master slingshot charges, cape beam-reflection, and emergency bombs across 3 boss stages.",
   "howToPlay": "【移動】矢印キー（またはWASD / 画面タッチドラッグ）で上下左右に自由に移動します。\n【攻撃1】ZキーまたはSpaceキー（スマホはPボタン）でパンツパチンコを発射。長押しで強力な「ギガバースト」をチャージ発射できます。\n【攻撃2】XキーまたはCキー（スマホはGボタン）で敵のビームを跳ね返すマント反射ガードを発動します。\n【緊急ボム】Bキー（スマホはBOMBボタン）で画面全体の敵弾を消滅させて大ダメージを与える「メガ・ブリーフフラッシュ」（1プレイ2回まで）を発動します。\n1面ボスで救出された「教頭先生」が2面から援護射撃で共闘！ Pパンツアイテムで攻撃力を最大4段階パワーアップ可能です。全3面のボスを倒して平和を取り戻しましょう！",
+  "howToPlayEn": "[Move] Arrow keys, WASD, or touch-drag.\n[Slingshot] Z / Space (mobile: P) to shoot; hold to charge Giga Burst.\n[Cape Reflect] X / C (mobile: G) to bounce enemy beams right back!\n[Bomb] B (mobile: BOMB) for a screen-clearing Mega Brief Flash (2 per run).",
   "tips": "敵のビームは避けるだけでなく、マントガードで反射すると連続コンボになり高得点＆大ダメージを狙えます。特にステージ3のボスが放つ極太の「汚水ビーム」は『超・浄化反射』で跳ね返すのが最大の攻略ポイントです。囲まれた時は惜しまずBキーのボムを使いましょう。タイトル画面でEASY・NORMAL・HARDの難易度設定も可能です。",
+  "tipsEn": "Don't just dodge beams—reflect them with your cape for massive counter damage and combos! Use Easy / Normal / Hard modes on the title screen to tune the challenge.",
   "tags": ["シューティング", "アクション", "コメディ", "レトロ", "爽快"],
+  "categories": ["silly", "challenge", "kid-ideas"],
+  "devices": ["pc", "tablet", "mobile"],
   "author": "Noel",
   "orientation": "portrait",
   "aspectRatio": "2/3",
   "publishedAt": "2026-10-04",
-  "thumbnail": "/games/pantsman/thumbnail.png"
+  "thumbnail": "/games/pantsman/thumbnail.png",
+  "kidIdea": {
+    "spark": "「もし校長先生が白ブリーフに赤いマントで、奪われたトイレットペーパーを取り返しに行ったら面白くない？」",
+    "sparkEn": "\"What if the school principal wore white briefs and a red cape to rescue everyone's stolen toilet paper?\"",
+    "note": "くだらなさ100%の設定に、マント反射コンボや教頭先生の援護射撃、3段階難易度など本気のシューティング設計を詰め込みました。",
+    "noteEn": "A 100% ridiculous premise backed by serious shoot-'em-up mechanics including beam reflection combos and 3 difficulty levels."
+  }
 }

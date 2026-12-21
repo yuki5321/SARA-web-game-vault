@@ -1,0 +1,46 @@
+---
+import { siteConfig } from "../config/site";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const updatedAt = "2026年12月21日";
+---
+
+<BaseLayout title="利用規約" description={`${siteConfig.brand.name}の利用規約および免責事項。`} canonicalPath="/terms">
+  <article class="page-shell py-10 sm:py-14">
+    <header class="mx-auto max-w-3xl">
+      <p class="eyebrow">TERMS OF USE</p>
+      <h1 class="mt-1.5 text-3xl font-extrabold text-[#242424]">
+        <span class="lang-ja">利用規約・免責事項</span>
+        <span class="lang-en font-display">Terms of Use</span>
+      </h1>
+      <p class="font-display mt-2 text-xs text-[#777770]">LAST UPDATED: {updatedAt}</p>
+    </header>
+
+    <div class="prose-copy surface-paper mx-auto mt-6 max-w-3xl p-6 sm:p-10">
+      <p>
+        当サイト（{siteConfig.brand.name}）で公開しているブラウザゲームは、どなたでも無料・登録不要でお楽しみいただけます。ご利用にあたっては、以下の内容をご確認ください。
+      </p>
+
+      <h2>ゲームの利用について</h2>
+      <p>
+        当サイトのゲームは個人で楽しむ範囲内で自由にご利用いただけます。ゲーム画面のスクリーンショットやプレイ動画のSNS投稿・紹介も歓迎しています。
+      </p>
+
+      <h2>禁止事項</h2>
+      <p>
+        当サイトのゲームデータ・画像・プログラムの無断転載、再配布、不正な改変、サーバーに過度な負荷をかける行為はご遠慮ください。
+      </p>
+
+      <h2>免責事項</h2>
+      <p>
+        ゲームの内容・公開URL・動作仕様は、予告なく変更または公開を終了する場合があります。ご利用の端末やブラウザー環境によっては正常に動作しないことがあります。
+      </p>
+      <p>
+        ハイスコアや設定などのセーブデータはお使いのブラウザー内（localStorage等）に保存されますが、データの永続的な保持を保証するものではありません。
+      </p>
+
+      <h2>規約の変更</h2>
+      <p>本規約は必要に応じて改定することがあります。重要な変更がある場合は本ページにてお知らせします。</p>
+    </div>
+  </article>
+</BaseLayout>

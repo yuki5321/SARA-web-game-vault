@@ -1,6 +1,7 @@
 ---
 import AdBanner from "../../components/AdBanner.astro";
 import GameCard from "../../components/GameCard.astro";
+import { getCategoryMeta, siteConfig, type DeviceType } from "../../config/site";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { getGames } from "../../lib/games";
 
@@ -10,20 +11,35 @@ export function getStaticPaths() {
 }
 
 const { game } = Astro.props;
+
 const relatedGames = games
   .filter((candidate) => candidate.id !== game.id)
-  .map((candidate) => ({ game: candidate, overlap: candidate.tags.filter((tag) => game.tags.includes(tag)).length }))
-  .filter((candidate) => candidate.overlap > 0)
+  .map((candidate) => ({
+    game: candidate,
+    overlap: candidate.categories.filter((cat) => game.categories.includes(cat)).length,
+  }))
   .sort((left, right) => right.overlap - left.overlap || left.game.id.localeCompare(right.game.id))
   .slice(0, 3)
   .map((candidate) => candidate.game);
-const description = `${game.title}の遊び方、コツを紹介。ブラウザーですぐに遊べる無料ゲームです。${game.description}`;
+
+const categoryMetas = game.categories
+  .map((id) => getCategoryMeta(id))
+  .filter((cat): cat is NonNullable<typeof cat> => Boolean(cat));
+
+const deviceLabels: Record<DeviceType, { ja: string; en: string }> = {
+  pc: { ja: "PC", en: "PC" },
+  tablet: { ja: "タブレット", en: "Tablet" },
+  mobile: { ja: "スマホ", en: "Mobile" },
+};
+
+const description = `${game.title}の遊び方と紹介。登録不要・ブラウザーですぐ遊べる無料インディーゲーム。${game.shortDescription}`;
 const structuredData = {
   "@context": "https://schema.org",
   "@type": "VideoGame",
   name: game.title,
+  alternateName: game.titleEn,
   description: game.description,
-  genre: game.tags,
+  genre: categoryMetas.map((c) => c.labelEn),
   author: { "@type": "Person", name: game.author },
   datePublished: game.publishedAt,
   gamePlatform: "Web browser",
@@ -34,84 +50,128 @@ const structuredData = {
 };
 ---
 
-<BaseLayout title={game.title} description={description} gameCount={games.length} canonicalPath={`/games/${game.id}`}>
+<BaseLayout title={game.title} description={description} canonicalPath={`/games/${game.id}`}>
   <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, "\\u003c")} />
+
   <article class="page-shell py-8 sm:py-12" data-game-page-id={game.id}>
-    <a href="/#games" class="font-mono-tech inline-flex items-center gap-2 text-xs font-bold tracking-wider text-[#9CA3B8] transition hover:text-[#00F0FF]">
+    <!-- Breadcrumb / Back -->
+    <a
+      href="/#games"
+      class="font-display inline-flex items-center gap-2 text-xs font-bold tracking-wider text-[#777770] transition hover:text-[#242424]"
+    >
       <span aria-hidden="true">←</span>
-      <span>BACK TO ARCADE COLLECTION</span>
+      <span>ALL GAMES</span>
     </a>
-    <header class="mt-5 flex flex-wrap items-end justify-between gap-4 border-b border-[#1E2438] pb-5">
-      <div>
-        <div class="flex flex-wrap items-center gap-2.5">
-          <p class="eyebrow">{game.tags.map((t) => `#${t}`).join("  ")}</p>
-          <span class="inline-flex items-center gap-1.5 rounded-md border border-[#00F0FF]/30 bg-[#00F0FF]/8 px-2.5 py-0.5 text-xs font-medium text-[#9CA3B8]">
-            <span class="size-1.5 rounded-full bg-[#00F0FF] shadow-[0_0_6px_#00F0FF]" aria-hidden="true"></span>
-            <span><strong class="font-mono-tech font-bold text-[#00F0FF]" data-play-count={game.id}>---</strong>人が遊びました</span>
-          </span>
+
+    <!-- Independent Game Release Header -->
+    <header class="mt-5 flex flex-col justify-between gap-5 border-b border-[#E4E2DA] pb-6 md:flex-row md:items-end">
+      <div class="max-w-2xl">
+        <div class="flex flex-wrap items-center gap-2">
+          {game.isNew && (
+            <span class="font-display rounded-full bg-[#FFD84D] px-2.5 py-0.5 text-[11px] font-bold tracking-wider text-[#242424]">
+              NEW
+            </span>
+          )}
+          {categoryMetas.map((cat) => (
+            <span class="font-display rounded-full border border-[#DDDAD0] bg-[#FFFFFF] px-2.5 py-0.5 text-[11px] font-bold tracking-wider text-[#777770]">
+              {cat.labelEn}
+            </span>
+          ))}
+          {siteConfig.features.showCounters && (
+            <span class="inline-flex items-center gap-1.5 pl-1 text-xs text-[#777770]">
+              <span class="size-1.5 rounded-full bg-[#5271FF]" aria-hidden="true"></span>
+              <span class="lang-ja">
+                <strong class="font-display font-bold tabular-nums text-[#242424]" data-play-count={game.id}>---</strong>人がプレイ
+              </span>
+              <span class="lang-en">
+                <strong class="font-display font-bold tabular-nums text-[#242424]" data-play-count={game.id}>---</strong> plays
+              </span>
+            </span>
+          )}
         </div>
-        <h1 class="mt-1.5 text-2xl font-black text-[#F4F6FB] sm:text-3xl">{game.title}</h1>
+
+        <h1 class="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-[#242424] sm:text-4xl">
+          <span class="lang-ja">{game.title}</span>
+          <span class="lang-en font-display">{game.titleEn}</span>
+        </h1>
+
+        <p class="mt-2 text-sm leading-relaxed text-[#777770]">
+          <span class="lang-ja">{game.shortDescription}</span>
+          <span class="lang-en">{game.shortDescriptionEn}</span>
+        </p>
       </div>
-      {game.externalUrl ? (
-        <a
-          href={game.externalUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btn-neon"
-          data-external-play={game.id}
-        >
-          <span>専用ページで遊ぶ</span>
-          <span aria-hidden="true">↗</span>
-        </a>
-      ) : (
-        <button id="reload-game" class="btn-outline-cyber cursor-pointer" type="button">↻ ゲームを再読み込み</button>
-      )}
+
+      <div class="flex shrink-0 flex-wrap items-center gap-3">
+        {game.externalUrl ? (
+          <a
+            href={game.externalUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-blue"
+            data-external-play={game.id}
+          >
+            <span>PLAY NOW</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        ) : (
+          <button id="reload-game" type="button" class="btn-outline cursor-pointer">
+            <span aria-hidden="true">↻</span>
+            <span class="lang-ja">再読み込み</span>
+            <span class="lang-en">RELOAD</span>
+          </button>
+        )}
+      </div>
     </header>
 
+    <!-- Main Visual / Interactive Play Area -->
     {game.externalUrl ? (
-      <div class="mx-auto mt-8 max-w-4xl">
-        <div class="surface-cyber overflow-hidden p-4 sm:p-6">
-          <div class="relative overflow-hidden rounded-xl border border-[#1E2438] bg-[#06070B]">
-            {game.thumbnail && (
+      <section class="mx-auto mt-8 max-w-4xl">
+        <div class="surface-paper overflow-hidden">
+          {game.thumbnail && (
+            <div class="relative aspect-[16/10] w-full overflow-hidden bg-[#EFECE5]">
               <img
                 src={game.thumbnail}
                 alt={game.title}
-                class="aspect-[16/10] w-full object-cover opacity-80 transition duration-500 hover:scale-[1.02]"
+                loading="eager"
+                class="h-full w-full object-cover"
               />
-            )}
-            <div class="inset-0 flex flex-col items-center justify-end bg-gradient-to-t from-[#06070B] via-[#06070B]/70 to-transparent p-6 text-center text-[#F4F6FB] sm:absolute sm:p-10">
-              <span class="font-mono-tech rounded-md border border-[#00F0FF]/40 bg-[#0C0E16]/90 px-3 py-1 text-xs font-bold tracking-widest text-[#00F0FF] backdrop-blur-md">
-                EXTERNAL APP // FULLSCREEN RECOMMENDED
-              </span>
-              <h2 class="mt-3 text-xl font-black sm:text-3xl">
-                {game.title}
-              </h2>
-              <p class="mt-2 max-w-lg text-xs leading-relaxed text-[#9CA3B8] sm:text-sm">
-                {game.id === "salada-da"
-                  ? "このゲームはオンラインランキング＆物理キーボード対応の専用特設サイトで公開されています。下のボタンから全画面で快適にお楽しみください！"
-                  : "このゲームは専用特設サイトで公開されています。下のボタンから全画面で快適にお楽しみください！"}
-              </p>
-              <a
-                href={game.externalUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn-neon mt-5"
-                data-external-play={game.id}
-              >
-                <span>▶ ゲームを起動する（特設サイトを開く）</span>
-                <span aria-hidden="true">↗</span>
-              </a>
             </div>
+          )}
+          <div class="flex flex-col items-start justify-between gap-5 border-t border-[#E4E2DA] bg-[#FFFFFF] p-6 sm:flex-row sm:items-center sm:p-7">
+            <div class="max-w-lg">
+              <p class="eyebrow text-[#5271FF]">INSTANT WEB PLAY</p>
+              <p class="mt-1.5 text-sm leading-relaxed text-[#464642]">
+                <span class="lang-ja">
+                  {game.id === "salada-da"
+                    ? "この作品は専用ページで全画面・キーボード快適に遊べます。登録不要ですぐスタート！"
+                    : "この作品は専用ページで全画面プレイに対応しています。下のボタンからすぐに遊べます。"}
+                </span>
+                <span class="lang-en">
+                  Opens in a dedicated fullscreen-friendly game page. No account or installation required.
+                </span>
+              </p>
+            </div>
+            <a
+              href={game.externalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-blue shrink-0"
+              data-external-play={game.id}
+            >
+              <span class="lang-ja">▶ ゲームを遊ぶ</span>
+              <span class="lang-en">▶ PLAY GAME</span>
+              <span aria-hidden="true">↗</span>
+            </a>
           </div>
         </div>
-      </div>
+      </section>
     ) : (
-      <div class={`mx-auto mt-8 w-full ${game.id === 'takoyaki-gunkann' ? 'max-w-md md:max-w-4xl' : (game.orientation === "portrait" ? "max-w-lg" : "max-w-4xl")}`}>
-        <div class="surface-cyber overflow-hidden p-2 sm:p-3" style={game.id !== 'takoyaki-gunkann' ? `--game-aspect: ${game.aspectRatio}` : undefined}>
-          <div class="overflow-hidden rounded-xl border border-[#1E2438]">
+      <section class={`mx-auto mt-8 w-full ${game.id === "takoyaki-gunkann" ? "max-w-md md:max-w-4xl" : game.orientation === "portrait" ? "max-w-lg" : "max-w-4xl"}`}>
+        <div class="surface-paper overflow-hidden p-2 sm:p-3" style={game.id !== "takoyaki-gunkann" ? `--game-aspect: ${game.aspectRatio}` : undefined}>
+          <div class="overflow-hidden rounded-xl border border-[#E4E2DA]">
             <iframe
               id="game-frame"
-              class={`game-frame ${game.id === 'takoyaki-gunkann' ? 'game-frame-hybrid' : ''}`}
+              class={`game-frame ${game.id === "takoyaki-gunkann" ? "game-frame-hybrid" : ""}`}
               title={`${game.title} ゲーム画面`}
               src={`/games/${game.id}/game.html`}
               allow="fullscreen"
@@ -120,40 +180,236 @@ const structuredData = {
             ></iframe>
           </div>
         </div>
-      </div>
+        <p class="mt-2.5 text-center text-xs text-[#777770]">
+          <span class="lang-ja">※ キー操作が効かない場合は、ゲーム画面を一度クリックまたはタップしてください。</span>
+          <span class="lang-en">Tip: Click or tap inside the game frame if keyboard controls don't respond.</span>
+        </p>
+      </section>
     )}
-    <div class="mx-auto mt-10 max-w-4xl"><AdBanner placement="ゲーム画面下部" /></div>
 
-    <section class="prose-copy surface mx-auto mt-8 max-w-4xl p-6 sm:p-10">
-      <p class="eyebrow">// Briefing &amp; Manual</p>
-      <h2 class="!mt-1">ゲームの概要</h2>
-      <p class="whitespace-pre-line">{game.description}</p>
-      <h2>遊び方</h2>
-      <p class="whitespace-pre-line">{game.howToPlay}</p>
-      {game.tips && <><h2>攻略のコツ</h2><p class="whitespace-pre-line">{game.tips}</p></>}
-      <p class="text-xs text-[#5D647A]">※ 操作に反応しない場合は、ゲーム画面を一度タップしてから操作してください。ゲームの記録はこのブラウザー内に保存されます。</p>
-      <div class="font-mono-tech mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#1E2438] pt-4 text-xs text-[#5D647A]">
-        <span>DEVELOPER: <strong class="text-[#9CA3B8]">{game.author}</strong></span>
-        <span>RELEASE: <time datetime={game.publishedAt}>{game.publishedAt.replaceAll("-", ".")}</time></span>
+    <div class="mx-auto mt-8 max-w-4xl">
+      <AdBanner placement="ゲーム画面下部" />
+    </div>
+
+    <!-- Details & Meta Grid -->
+    <section class="mx-auto mt-10 grid max-w-4xl grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- Main Description & Controls -->
+      <div class="prose-copy surface-paper p-6 sm:p-8 lg:col-span-8">
+        <p class="eyebrow">GAME GUIDE</p>
+
+        <h2>
+          <span class="lang-ja">作品紹介</span>
+          <span class="lang-en">About This Game</span>
+        </h2>
+        <p class="whitespace-pre-line">
+          <span class="lang-ja">{game.description}</span>
+          <span class="lang-en">{game.descriptionEn}</span>
+        </p>
+
+        {game.kidIdea && (
+          <div class="my-6 rounded-xl border border-[#EFE3B0] bg-[#FFF9E0] p-4">
+            <p class="font-display text-[11px] font-bold tracking-wider text-[#242424]">✦ KID IDEA SPARK</p>
+            <p class="!my-1.5 text-sm font-bold text-[#242424]">
+              <span class="lang-ja">{game.kidIdea.spark}</span>
+              <span class="lang-en">{game.kidIdea.sparkEn}</span>
+            </p>
+            {(game.kidIdea.note || game.kidIdea.noteEn) && (
+              <p class="!my-0 text-xs text-[#555550]">
+                <span class="lang-ja">{game.kidIdea.note}</span>
+                <span class="lang-en">{game.kidIdea.noteEn}</span>
+              </p>
+            )}
+          </div>
+        )}
+
+        <h2>
+          <span class="lang-ja">操作方法</span>
+          <span class="lang-en">How to Play</span>
+        </h2>
+        <p class="whitespace-pre-line">
+          <span class="lang-ja">{game.howToPlay}</span>
+          <span class="lang-en">{game.howToPlayEn}</span>
+        </p>
+
+        {game.tips && (
+          <>
+            <h2>
+              <span class="lang-ja">攻略のヒント</span>
+              <span class="lang-en">Tips</span>
+            </h2>
+            <p class="whitespace-pre-line">
+              <span class="lang-ja">{game.tips}</span>
+              <span class="lang-en">{game.tipsEn ?? game.tips}</span>
+            </p>
+          </>
+        )}
       </div>
+
+      <!-- Sidebar: Devices, Share, Future App Store Links -->
+      <aside class="flex flex-col gap-5 lg:col-span-4">
+        <!-- Supported Devices -->
+        <div class="surface-paper p-5">
+          <p class="eyebrow">DEVICES</p>
+          <p class="mt-1 text-xs font-bold text-[#242424]">
+            <span class="lang-ja">対応端末</span>
+            <span class="lang-en">Playable On</span>
+          </p>
+          <div class="mt-3 flex flex-wrap gap-2">
+            {game.devices.map((dev) => (
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-[#E4E2DA] bg-[#F7F6F2] px-3 py-1 text-xs font-semibold text-[#242424]">
+                <span class="size-1.5 rounded-full bg-[#A8DDA8]" aria-hidden="true"></span>
+                <span class="lang-ja">{deviceLabels[dev].ja}</span>
+                <span class="lang-en">{deviceLabels[dev].en}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <!-- Share Box -->
+        <div class="surface-paper p-5">
+          <p class="eyebrow">SHARE</p>
+          <p class="mt-1 text-xs font-bold text-[#242424]">
+            <span class="lang-ja">友達にシェアする</span>
+            <span class="lang-en">Share This Game</span>
+          </p>
+          <div class="mt-3 flex flex-col gap-2">
+            <button
+              id="share-copy-btn"
+              type="button"
+              class="btn-outline w-full cursor-pointer text-xs"
+              data-share-title={game.title}
+            >
+              <span id="share-copy-label">
+                <span class="lang-ja">URLをコピー</span>
+                <span class="lang-en">Copy Link</span>
+              </span>
+            </button>
+            <div class="grid grid-cols-2 gap-2">
+              <a
+                id="share-x-link"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-outline w-full text-xs"
+              >
+                X
+              </a>
+              <a
+                id="share-line-link"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-outline w-full text-xs"
+              >
+                LINE
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Future App Store / Google Play Links (Automatically shown when storeLinks is set) */}
+        {game.storeLinks && (game.storeLinks.appStore || game.storeLinks.googlePlay) && (
+          <div class="surface-paper p-5">
+            <p class="eyebrow text-[#5271FF]">MOBILE APP</p>
+            <p class="mt-1 text-xs font-bold text-[#242424]">
+              <span class="lang-ja">アプリ版はこちら</span>
+              <span class="lang-en">Get the App</span>
+            </p>
+            <div class="mt-3 flex flex-col gap-2">
+              {game.storeLinks.appStore && (
+                <a href={game.storeLinks.appStore} target="_blank" rel="noopener noreferrer" class="btn-ink w-full text-xs">
+                  App Store ↗
+                </a>
+              )}
+              {game.storeLinks.googlePlay && (
+                <a href={game.storeLinks.googlePlay} target="_blank" rel="noopener noreferrer" class="btn-ink w-full text-xs">
+                  Google Play ↗
+                </a>
+              )}
+            </div>
+          </div>
+        )}
+
+        <!-- Release Meta -->
+        <div class="surface-paper p-5 text-xs text-[#777770]">
+          <div class="flex items-center justify-between py-1.5">
+            <span class="font-display font-bold tracking-wider uppercase">RELEASE</span>
+            <time class="font-display font-semibold text-[#242424]" datetime={game.publishedAt}>
+              {game.publishedAt.replaceAll("-", ".")}
+            </time>
+          </div>
+          <div class="flex items-center justify-between border-t border-[#EFECE5] py-1.5">
+            <span class="font-display font-bold tracking-wider uppercase">PRICE</span>
+            <span class="font-semibold text-[#242424]">
+              <span class="lang-ja">無料（登録不要）</span>
+              <span class="lang-en">Free</span>
+            </span>
+          </div>
+        </div>
+      </aside>
     </section>
 
+    <!-- Related Games -->
     {relatedGames.length > 0 && (
-      <section class="mt-14">
-        <p class="eyebrow">// Related Titles</p>
-        <h2 class="mt-1 text-2xl font-black text-[#F4F6FB]">こちらのゲームもおすすめ</h2>
-        <div class="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {relatedGames.map((relatedGame, idx) => <GameCard game={relatedGame} index={idx} />)}
+      <section class="mt-16 border-t border-[#E4E2DA] pt-12">
+        <div class="flex items-baseline justify-between">
+          <div>
+            <p class="eyebrow">MORE TO PLAY</p>
+            <h2 class="mt-1 text-2xl font-extrabold text-[#242424]">
+              <span class="lang-ja">こちらもおすすめ</span>
+              <span class="lang-en font-display">Related Games</span>
+            </h2>
+          </div>
+          <a href="/#games" class="font-display text-xs font-bold text-[#5271FF] hover:underline">
+            VIEW ALL →
+          </a>
+        </div>
+        <div class="mt-7 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {relatedGames.map((relatedGame) => <GameCard game={relatedGame} />)}
         </div>
       </section>
     )}
   </article>
-</BaseLayout>
 
-<script>
-  const reloadButton = document.querySelector<HTMLButtonElement>("#reload-game");
-  const gameFrame = document.querySelector<HTMLIFrameElement>("#game-frame");
-  reloadButton?.addEventListener("click", () => {
-    if (gameFrame) gameFrame.src = gameFrame.src;
-  });
-</script>
+  <script>
+    // Reload button for embedded iframe games
+    const reloadButton = document.querySelector<HTMLButtonElement>("#reload-game");
+    const gameFrame = document.querySelector<HTMLIFrameElement>("#game-frame");
+    reloadButton?.addEventListener("click", () => {
+      if (gameFrame) gameFrame.src = gameFrame.src;
+    });
+
+    // Share buttons
+    const copyBtn = document.querySelector<HTMLButtonElement>("#share-copy-btn");
+    const copyLabel = document.querySelector<HTMLElement>("#share-copy-label");
+    const xLink = document.querySelector<HTMLAnchorElement>("#share-x-link");
+    const lineLink = document.querySelector<HTMLAnchorElement>("#share-line-link");
+
+    const shareUrl = window.location.href;
+    const shareTitle = copyBtn?.dataset.shareTitle || document.title;
+    const shareText = `${shareTitle} — Seriously unserious.`;
+
+    if (xLink) {
+      xLink.href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
+    }
+    if (lineLink) {
+      lineLink.href = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(shareUrl)}`;
+    }
+
+    copyBtn?.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        if (copyLabel) {
+          const prev = copyLabel.innerHTML;
+          const isEn = document.documentElement.dataset.lang === "en";
+          copyLabel.textContent = isEn ? "Copied!" : "コピーしました！";
+          setTimeout(() => {
+            copyLabel.innerHTML = prev;
+          }, 1800);
+        }
+      } catch {
+        // Fallback if clipboard API unavailable
+      }
+    });
+  </script>
+</BaseLayout>

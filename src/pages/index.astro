@@ -1,151 +1,473 @@
 ---
 import AdBanner from "../components/AdBanner.astro";
 import GameCard from "../components/GameCard.astro";
+import { getCategoryMeta, siteConfig } from "../config/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { getGames } from "../lib/games";
+import { getFeaturedGame, getGames, getKidIdeaGames } from "../lib/games";
 
 const games = getGames();
-const formattedGameCount = String(games.length).padStart(2, "0");
-const tags = [...new Set(games.flatMap((game) => game.tags))].sort((a, b) => a.localeCompare(b, "ja"));
-const description = "Noel（ノエル）は、インストール不要でブラウザから即座にプレイできる次世代Webゲームポータル。アクション・シューティング・タイピングなど多彩なゲームをPC・スマホで楽しめます。";
+const featuredGame = getFeaturedGame(games);
+const kidIdeaGames = getKidIdeaGames(games);
+const featuredCategories = (featuredGame?.categories ?? [])
+  .map((id) => getCategoryMeta(id)?.labelEn)
+  .filter(Boolean);
+
+const surprisePool = games.map((g) => ({
+  id: g.id,
+  title: g.title,
+  titleEn: g.titleEn,
+  shortDescription: g.shortDescription,
+  shortDescriptionEn: g.shortDescriptionEn,
+  thumbnail: g.thumbnail ?? "",
+  primaryCategory: getCategoryMeta(g.categories[0])?.labelEn ?? "GAME",
+}));
 ---
 
-<BaseLayout title="Noel" description={description} gameCount={games.length}>
-  <section class="page-shell pt-8 sm:pt-12">
-    <div class="surface-cyber relative overflow-hidden px-6 py-12 sm:px-12 sm:py-16">
-      <div class="pointer-events-none absolute -top-24 -right-24 size-80 rounded-full bg-[#00F0FF]/15 blur-3xl"></div>
-      <div class="pointer-events-none absolute -bottom-24 left-1/4 size-80 rounded-full bg-[#A855F7]/15 blur-3xl"></div>
-
-      <div class="relative z-10 flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-        <div class="max-w-2xl">
-          <div class="inline-flex items-center gap-2 rounded-full border border-[#00F0FF]/30 bg-[#06070B]/80 px-3.5 py-1 text-xs font-semibold tracking-wider text-[#00F0FF]">
-            <span class="size-2 rounded-full bg-[#00F0FF] shadow-[0_0_8px_#00F0FF]"></span>
-            <span class="font-mono-tech uppercase">SYSTEM READY // FREE TO PLAY</span>
-          </div>
-          <p class="font-cyber mt-5 text-xs font-bold tracking-[0.25em] text-[#9CA3B8] uppercase">Next-Gen Browser Arcade</p>
-          <h1 class="mt-2 text-3xl font-black leading-tight tracking-tight text-white sm:text-5xl">
-            漆黒の空間で没頭する、<br class="hidden sm:block" />
-            <span class="bg-gradient-to-r from-[#00F0FF] via-[#F4F6FB] to-[#A855F7] bg-clip-text text-transparent">次世代ブラウザゲーム拠点。</span>
-          </h1>
-          <p class="mt-5 max-w-xl text-sm leading-7 text-[#9CA3B8] sm:text-base">
-            インストール不要・登録不要。アクセスした瞬間からフルスピードで遊べるオリジナルアーケードタイトルをラインナップ。
-          </p>
-          <div class="mt-8 flex flex-wrap items-center gap-4">
-            <a href="#games" class="btn-neon">
-              <span class="font-cyber">SELECT GAME</span>
-              <span aria-hidden="true">↓</span>
-            </a>
-          </div>
-        </div>
-
-        <div class="surface hidden max-w-xs shrink-0 border-[#1E2438] p-5 lg:block">
-          <p class="font-mono-tech text-xs font-bold tracking-[0.18em] text-[#00F0FF] uppercase">// STATUS MONITOR</p>
-          <p class="mt-2 text-sm font-bold text-[#F4F6FB]">NOEL ARCADE SERVER</p>
-          <p class="mt-1.5 text-xs leading-relaxed text-[#9CA3B8]">
-            現在 <strong class="text-[#00F0FF]">{games.length} タイトル</strong> が稼働中。シューティング、2Dアクション、高速タイピングまで即座に起動可能です。
-          </p>
-          <div class="font-mono-tech mt-3 border-t border-[#1E2438] pt-2.5 text-[11px] tracking-widest text-[#5D647A] uppercase">
-            ONLINE 24/7 · NO INSTALL
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="mt-6"><AdBanner placement="トップページ上部" /></div>
-  </section>
-
-  <section id="games" class="page-shell py-14 sm:py-16">
-    <div class="border-b border-[#1E2438] pb-7">
-      <div class="flex flex-col gap-2">
-        <p class="eyebrow">// EXPLORE THE ARCADE</p>
-        <div class="mt-1 flex flex-wrap items-baseline gap-3">
-          <h2 class="font-cyber text-3xl font-extrabold tracking-wider text-[#F4F6FB] sm:text-4xl">
-            ARCADE COLLECTION
-          </h2>
-          <span class="font-mono-tech text-base font-bold tracking-widest text-[#00F0FF] sm:text-lg">
-            [{formattedGameCount}]
-          </span>
-        </div>
-        <p class="mt-1.5 text-sm leading-relaxed text-[#9CA3B8]">
-          お気に入りのゲームを見つけよう。次のプレイが、ここから始まる。
+<BaseLayout title={siteConfig.brand.name} description={siteConfig.brand.descriptionJa}>
+  <!-- Compact Editorial Hero -->
+  <section class="page-shell pt-8 pb-8 sm:pt-12 sm:pb-10">
+    <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+      <div class="max-w-2xl">
+        <p class="eyebrow text-[#5271FF]">MODERN INDIE PLAYGROUND</p>
+        <h1 class="font-display mt-2 text-4xl font-bold leading-[1.03] tracking-tight text-[#242424] sm:text-6xl">
+          {siteConfig.brand.taglineEn}
+        </h1>
+        <p class="mt-3 text-base font-bold tracking-tight text-[#777770] sm:text-lg">
+          <span class="lang-ja">{siteConfig.brand.taglineJa}</span>
+          <span class="lang-en">Playful, unexpected browser games—crafted seriously.</span>
         </p>
       </div>
 
-      <div class="mt-6 flex flex-wrap items-center gap-2.5" role="group" aria-label="カテゴリーで絞り込む">
-        <button
-          class="tag-filter inline-flex h-9 cursor-pointer items-center justify-center rounded-lg border border-[#00F0FF] bg-[#00F0FF] px-4 text-xs font-extrabold tracking-wider text-[#06070B] shadow-[0_0_14px_rgba(0,240,255,0.3)] transition duration-200 hover:shadow-[0_0_18px_rgba(0,240,255,0.45)]"
-          type="button"
-          data-tag="all"
-          aria-pressed="true"
-        >
-          ALL
+      <div class="flex flex-wrap items-center gap-3">
+        <a href="#games" class="btn-ink">
+          <span>EXPLORE GAMES</span>
+          <span aria-hidden="true">↓</span>
+        </a>
+        <button id="surprise-trigger" type="button" class="btn-sun cursor-pointer">
+          <span aria-hidden="true">✦</span>
+          <span>SURPRISE ME</span>
         </button>
-        {tags.map((tag) => (
-          <button
-            class="tag-filter inline-flex h-9 cursor-pointer items-center justify-center rounded-lg border border-[#1E2438] bg-[#0C0E16]/90 px-4 text-xs font-semibold tracking-wide text-[#9CA3B8] transition duration-200 hover:border-[#00F0FF]/50 hover:text-[#F4F6FB] hover:shadow-[0_0_12px_rgba(0,240,255,0.15)]"
-            type="button"
-            data-tag={tag}
-            aria-pressed="false"
-          >
-            #{tag}
-          </button>
-        ))}
       </div>
     </div>
+  </section>
 
-    {games.length > 0 ? (
-      <div id="game-grid" class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {games.map((game, index) => (
-          <div class="game-entry" data-tags={game.tags.join("|")}>
-            <GameCard game={game} index={index} />
+  <!-- FEATURED Spotlight (Visible in First View) -->
+  {featuredGame && (
+    <section class="page-shell pb-14 sm:pb-16" aria-labelledby="featured-heading">
+      <div class="surface-paper overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+          <a
+            href={`/games/${featuredGame.id}`}
+            class="group relative block aspect-[16/10] overflow-hidden bg-[#EFECE5] lg:col-span-7 lg:aspect-auto lg:min-h-[340px]"
+          >
+            {featuredGame.thumbnail && (
+              <img
+                src={featuredGame.thumbnail}
+                alt={featuredGame.title}
+                loading="eager"
+                class="editorial-thumb h-full w-full object-cover"
+              />
+            )}
+            <span class="font-display absolute top-4 left-4 rounded-full bg-[#FFFFFF]/95 px-3 py-1 text-[11px] font-bold tracking-[0.14em] text-[#242424]">
+              FEATURED
+            </span>
+          </a>
+
+          <div class="flex flex-col justify-between p-6 sm:p-8 lg:col-span-5 lg:p-9">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="eyebrow text-[#5271FF]">SPOTLIGHT</span>
+                {featuredCategories.length > 0 && (
+                  <span class="font-display text-[11px] font-medium tracking-wider text-[#777770]">
+                    · {featuredCategories.join(" / ")}
+                  </span>
+                )}
+              </div>
+
+              <h2 id="featured-heading" class="mt-3 text-2xl font-extrabold leading-snug tracking-tight text-[#242424] sm:text-3xl">
+                <a href={`/games/${featuredGame.id}`} class="transition-colors hover:text-[#5271FF]">
+                  <span class="lang-ja">{featuredGame.title}</span>
+                  <span class="lang-en font-display">{featuredGame.titleEn}</span>
+                </a>
+              </h2>
+
+              <p class="mt-3 text-sm leading-7 text-[#777770]">
+                <span class="lang-ja">{featuredGame.featuredPitch ?? featuredGame.shortDescription}</span>
+                <span class="lang-en">{featuredGame.featuredPitchEn ?? featuredGame.shortDescriptionEn}</span>
+              </p>
+            </div>
+
+            <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#E4E2DA] pt-5">
+              {siteConfig.features.showCounters ? (
+                <div class="inline-flex items-center gap-2 text-xs text-[#777770]">
+                  <span class="size-2 rounded-full bg-[#A8DDA8]" aria-hidden="true"></span>
+                  <span class="lang-ja">
+                    <strong class="font-display font-bold tabular-nums text-[#242424]" data-play-count={featuredGame.id}>---</strong>人がプレイ
+                  </span>
+                  <span class="lang-en">
+                    <strong class="font-display font-bold tabular-nums text-[#242424]" data-play-count={featuredGame.id}>---</strong> plays
+                  </span>
+                </div>
+              ) : (
+                <span class="font-display text-xs font-medium text-[#777770]">FREE · BROWSER</span>
+              )}
+
+              <a href={`/games/${featuredGame.id}`} class="btn-blue">
+                <span>PLAY NOW</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
           </div>
-        ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <AdBanner placement="トップページ" />
+
+  <!-- ALL GAMES -->
+  <section id="games" class="page-shell border-t border-[#E4E2DA] py-14 sm:py-16" aria-labelledby="all-games-heading">
+    <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+      <div>
+        <p class="eyebrow">PLAYABLE ARCHIVE</p>
+        <div class="mt-1 flex items-baseline gap-3">
+          <h2 id="all-games-heading" class="font-display text-3xl font-bold tracking-tight text-[#242424] sm:text-4xl">
+            ALL GAMES
+          </h2>
+          <span id="visible-game-count" class="font-display text-base font-medium text-[#777770]">
+            ({games.length})
+          </span>
+        </div>
+      </div>
+      <p class="text-xs text-[#777770]">
+        <span class="lang-ja">登録不要・タップしてすぐプレイ</span>
+        <span class="lang-en">No sign-up · Instant browser play</span>
+      </p>
+    </div>
+
+    <!-- Category Filter Bar (English Primary + Japanese Auxiliary) -->
+    <div class="mt-6 flex flex-wrap items-center gap-2" role="group" aria-label="カテゴリーで絞り込む">
+      {siteConfig.categories.map((cat) => {
+        const isAll = cat.id === "all";
+        return (
+          <button
+            type="button"
+            data-category-filter={cat.id}
+            aria-pressed={isAll ? "true" : "false"}
+            class={`category-pill inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-xs font-bold transition ${
+              isAll
+                ? "border-[#242424] bg-[#242424] text-[#F7F6F2]"
+                : "border-[#DDDAD0] bg-transparent text-[#777770] hover:border-[#242424] hover:text-[#242424]"
+            }`}
+          >
+            <span class="font-display tracking-wider">{cat.labelEn}</span>
+            <span class="lang-ja text-[11px] font-medium opacity-75">{cat.labelJa}</span>
+          </button>
+        );
+      })}
+    </div>
+
+    <!-- Editorial Asymmetric Grid -->
+    {games.length > 0 ? (
+      <div id="game-grid" class="mt-8 grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+        {games.map((game, index) => {
+          const isLeadWide = index === 0 && games.length >= 4;
+          return (
+            <div
+              class={`game-entry ${isLeadWide ? "lg:col-span-2" : ""}`}
+              data-categories={game.categories.join("|")}
+              data-lead-wide={isLeadWide ? "true" : "false"}
+            >
+              <GameCard game={game} wide={isLeadWide} />
+            </div>
+          );
+        })}
       </div>
     ) : (
-      <p class="surface mt-8 p-10 text-center text-sm text-[#9CA3B8]">現在タイトルを準備中です。</p>
+      <p class="surface-paper mt-8 p-10 text-center text-sm text-[#777770]">
+        <span class="lang-ja">現在ゲームを準備中です。</span>
+        <span class="lang-en">New games coming soon.</span>
+      </p>
     )}
-    <p id="no-games-message" class="mt-8 hidden text-center text-sm text-[#5D647A]">このジャンルのゲームはまだありません。</p>
+
+    <p id="no-games-message" class="surface-paper mt-8 hidden p-8 text-center text-sm text-[#777770]">
+      <span class="lang-ja">このカテゴリーのゲームはただいま制作中です。別のカテゴリーものぞいてみてください。</span>
+      <span class="lang-en">No games in this category yet—stay tuned for our next weird experiment.</span>
+    </p>
   </section>
 
-  <section class="page-shell pb-10">
-    <div class="prose-copy surface p-6 sm:p-10">
-      <p class="eyebrow">// System Info</p>
-      <h2 class="!mt-1">Noelについて</h2>
-      <p>Noel（ノエル）は、インストールや会員登録をせずにブラウザー上で即座に遊べるオリジナルWebゲームポータルです。アクション、シューティング、タイピングなど、短時間でも熱中できるタイトルを順次追加しています。各ゲームのページには操作方法や攻略のコツを掲載しています。</p>
-      <p>最新のブラウザーを搭載したスマートフォン、タブレット、パソコンでの利用をおすすめします。ゲームによって画面の向きや操作方法が異なる場合があります。スマートフォンではタッチ操作、パソコンではクリックやキーボード操作で遊べます。</p>
-      <h2 id="disclaimer">免責事項</h2>
-      <p>ゲームの内容や動作は、予告なく変更・終了する場合があります。利用環境や端末によって正常に動作しないことがあります。プレイ中のデータはブラウザー内に保存される場合がありますが、保存を保証するものではありません。</p>
+  <!-- KID IDEAS -->
+  {kidIdeaGames.length > 0 && (
+    <section id="kid-ideas" class="page-shell border-t border-[#E4E2DA] py-14 sm:py-16" aria-labelledby="kid-ideas-heading">
+      <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div>
+          <p class="eyebrow text-[#FF805D]">KID IDEAS // IDEA NOTEBOOK</p>
+          <h2 id="kid-ideas-heading" class="mt-1.5 text-2xl font-extrabold tracking-tight text-[#242424] sm:text-3xl">
+            <span class="lang-ja">子どもの発想から生まれたゲーム</span>
+            <span class="lang-en font-display">Games Sparked by Kid Ideas</span>
+          </h2>
+        </div>
+        <p class="max-w-md text-xs leading-relaxed text-[#777770]">
+          <span class="lang-ja">
+            「あったら面白いかも」という自由なひらめきを、本気で作って公開しています。個人情報は一切公開せず、アイデアの面白さだけを届けます。
+          </span>
+          <span class="lang-en">
+            Wild ideas from young imaginations, built into playable games. No personal details shared—just the spark behind the fun.
+          </span>
+        </p>
+      </div>
+
+      <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+        {kidIdeaGames.map((game) => (
+          <a
+            href={`/games/${game.id}`}
+            class="editorial-card surface-paper group flex flex-col justify-between gap-5 p-6 sm:p-7"
+          >
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-display inline-flex items-center gap-1.5 rounded-full bg-[#FFF2C2] px-3 py-1 text-[11px] font-bold tracking-wider text-[#242424]">
+                  <span aria-hidden="true">✦</span>
+                  <span>IDEA SPARK</span>
+                </span>
+                <span class="font-display text-[11px] font-bold tracking-wider text-[#777770]">KID IDEAS</span>
+              </div>
+
+              <p class="mt-4 text-base font-bold leading-relaxed text-[#242424]">
+                <span class="lang-ja">{game.kidIdea?.spark ?? game.shortDescription}</span>
+                <span class="lang-en">{game.kidIdea?.sparkEn ?? game.shortDescriptionEn}</span>
+              </p>
+
+              {(game.kidIdea?.note || game.kidIdea?.noteEn) && (
+                <p class="mt-2.5 text-xs leading-relaxed text-[#777770]">
+                  <span class="lang-ja">{game.kidIdea?.note}</span>
+                  <span class="lang-en">{game.kidIdea?.noteEn}</span>
+                </p>
+              )}
+            </div>
+
+            <div class="flex items-center justify-between gap-4 border-t border-[#EFECE5] pt-4">
+              <div class="flex items-center gap-3 min-w-0">
+                {game.thumbnail && (
+                  <img
+                    src={game.thumbnail}
+                    alt={game.title}
+                    loading="lazy"
+                    class="size-11 shrink-0 rounded-lg border border-[#E4E2DA] object-cover"
+                  />
+                )}
+                <div class="min-w-0">
+                  <p class="truncate text-sm font-bold text-[#242424] transition-colors group-hover:text-[#5271FF]">
+                    <span class="lang-ja">{game.title}</span>
+                    <span class="lang-en font-display">{game.titleEn}</span>
+                  </p>
+                  <p class="text-[11px] text-[#777770]">
+                    <span class="lang-ja">作品ページを見る</span>
+                    <span class="lang-en">Open game page</span>
+                  </p>
+                </div>
+              </div>
+              <span class="font-display shrink-0 text-xs font-bold text-[#5271FF] transition group-hover:translate-x-0.5">
+                PLAY →
+              </span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <!-- ABOUT Manifesto -->
+  <section id="about" class="page-shell border-t border-[#E4E2DA] py-14 sm:py-16" aria-labelledby="about-heading">
+    <div class="grid grid-cols-1 gap-8 md:grid-cols-12">
+      <div class="md:col-span-5">
+        <p class="eyebrow">ABOUT THIS PLAYGROUND</p>
+        <h2 id="about-heading" class="font-display mt-2 text-3xl font-bold leading-tight text-[#242424]">
+          Seriously unserious.
+        </h2>
+        <p class="mt-2 text-sm font-bold text-[#777770]">
+          <span class="lang-ja">くだらないことを、本気で遊ぶ。</span>
+          <span class="lang-en">Small studio energy, big curiosity.</span>
+        </p>
+      </div>
+
+      <div class="space-y-4 text-sm leading-7 text-[#464642] md:col-span-7">
+        <p>
+          <span class="lang-ja">
+            ここは、子どもの自由な発想と大人の制作力から生まれる、ちょっと変わったインディーゲームの遊び場です。意味不明だけど面白い、シンプルだけど奥が深い、次になにが登場するか分からない——そんなジャンルにとらわれない作品をコツコツ公開しています。
+          </span>
+          <span class="lang-en">
+            We build and publish quirky, curious browser games born from unfiltered kid ideas and serious craft. From absurd shooters to calm starry strolls, every game is playable right in your browser—no downloads, no accounts.
+          </span>
+        </p>
+        <div class="flex flex-wrap gap-2 pt-2">
+          <span class="font-display rounded-full border border-[#E4E2DA] bg-[#FFFFFF] px-3 py-1 text-xs font-semibold text-[#242424]">Playful</span>
+          <span class="font-display rounded-full border border-[#E4E2DA] bg-[#FFFFFF] px-3 py-1 text-xs font-semibold text-[#242424]">Independent</span>
+          <span class="font-display rounded-full border border-[#E4E2DA] bg-[#FFFFFF] px-3 py-1 text-xs font-semibold text-[#242424]">Curious</span>
+          <span class="font-display rounded-full border border-[#E4E2DA] bg-[#FFFFFF] px-3 py-1 text-xs font-semibold text-[#242424]">No Sign-Up</span>
+        </div>
+      </div>
     </div>
   </section>
-</BaseLayout>
 
-<script>
-  const filters = document.querySelectorAll<HTMLButtonElement>(".tag-filter");
-  const entries = document.querySelectorAll<HTMLElement>(".game-entry");
-  const emptyMessage = document.querySelector<HTMLElement>("#no-games-message");
+  <!-- SURPRISE ME Modal -->
+  <div
+    id="surprise-modal"
+    data-pool={JSON.stringify(surprisePool)}
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-[#242424]/50 p-4 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="surprise-modal-title"
+  >
+    <div class="w-full max-w-md rounded-2xl border border-[#E4E2DA] bg-[#F7F6F2] p-6 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <span class="font-display inline-flex items-center gap-1.5 rounded-full bg-[#FFD84D] px-3 py-1 text-[11px] font-bold tracking-wider text-[#242424]">
+          <span aria-hidden="true">✦</span>
+          <span>SURPRISE PICK</span>
+        </span>
+        <button
+          id="surprise-close"
+          type="button"
+          class="inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-[#DDDAD0] bg-[#FFFFFF] text-xs font-bold text-[#242424] transition hover:border-[#242424]"
+          aria-label="閉じる"
+        >
+          ✕
+        </button>
+      </div>
 
-  filters.forEach((filter) => {
-    filter.addEventListener("click", () => {
-      const selectedTag = filter.dataset.tag ?? "all";
-      let visibleCount = 0;
-      entries.forEach((entry) => {
-        const visible = selectedTag === "all" || (entry.dataset.tags ?? "").split("|").includes(selectedTag);
-        entry.hidden = !visible;
-        if (visible) visibleCount += 1;
+      <div class="mt-4 overflow-hidden rounded-xl border border-[#E4E2DA] bg-[#EFECE5] aspect-[4/3]">
+        <img id="surprise-img" src="" alt="" class="h-full w-full object-cover" />
+      </div>
+
+      <div class="mt-4">
+        <span id="surprise-cat" class="font-display text-[11px] font-bold tracking-wider text-[#5271FF]"></span>
+        <h3 id="surprise-modal-title" class="mt-1 text-xl font-extrabold text-[#242424]"></h3>
+        <p id="surprise-desc" class="mt-1.5 text-xs leading-relaxed text-[#777770]"></p>
+      </div>
+
+      <div class="mt-6 flex items-center gap-3">
+        <button id="surprise-reroll" type="button" class="btn-outline flex-1 cursor-pointer">
+          <span aria-hidden="true">↻</span>
+          <span class="lang-ja">もう一回</span>
+          <span class="lang-en">ANOTHER</span>
+        </button>
+        <a id="surprise-play-link" href="/#games" class="btn-blue flex-1">
+          <span>PLAY NOW</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 1. Category Filter Logic
+    const filterButtons = document.querySelectorAll<HTMLButtonElement>("[data-category-filter]");
+    const gameEntries = document.querySelectorAll<HTMLElement>(".game-entry");
+    const countLabel = document.querySelector<HTMLElement>("#visible-game-count");
+    const emptyMessage = document.querySelector<HTMLElement>("#no-games-message");
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const selected = btn.dataset.categoryFilter ?? "all";
+        let visibleCount = 0;
+
+        gameEntries.forEach((entry) => {
+          const categories = (entry.dataset.categories ?? "").split("|");
+          const isVisible = selected === "all" || categories.includes(selected);
+          entry.hidden = !isVisible;
+          if (isVisible) visibleCount += 1;
+
+          // Keep wide span on first card only when viewing ALL
+          if (entry.dataset.leadWide === "true") {
+            entry.classList.toggle("lg:col-span-2", selected === "all");
+          }
+        });
+
+        if (countLabel) {
+          countLabel.textContent = `(${visibleCount})`;
+        }
+
+        filterButtons.forEach((button) => {
+          const active = button === btn;
+          button.setAttribute("aria-pressed", String(active));
+          button.classList.toggle("bg-[#242424]", active);
+          button.classList.toggle("border-[#242424]", active);
+          button.classList.toggle("text-[#F7F6F2]", active);
+          button.classList.toggle("bg-transparent", !active);
+          button.classList.toggle("border-[#DDDAD0]", !active);
+          button.classList.toggle("text-[#777770]", !active);
+        });
+
+        emptyMessage?.classList.toggle("hidden", visibleCount > 0);
       });
-      filters.forEach((button) => {
-        const active = button === filter;
-        button.setAttribute("aria-pressed", String(active));
-        button.classList.toggle("bg-[#00F0FF]", active);
-        button.classList.toggle("border-[#00F0FF]", active);
-        button.classList.toggle("text-[#06070B]", active);
-        button.classList.toggle("font-extrabold", active);
-        button.classList.toggle("shadow-[0_0_14px_rgba(0,240,255,0.3)]", active);
-        button.classList.toggle("bg-[#0C0E16]/90", !active);
-        button.classList.toggle("border-[#1E2438]", !active);
-        button.classList.toggle("text-[#9CA3B8]", !active);
-        button.classList.toggle("font-semibold", !active);
-      });
-      emptyMessage?.classList.toggle("hidden", visibleCount > 0);
     });
-  });
-</script>
+
+    // 2. SURPRISE ME Random Picker
+    interface SurpriseItem {
+      id: string;
+      title: string;
+      titleEn: string;
+      shortDescription: string;
+      shortDescriptionEn: string;
+      thumbnail: string;
+      primaryCategory: string;
+    }
+
+    const modal = document.querySelector<HTMLElement>("#surprise-modal");
+    const pool: SurpriseItem[] = modal?.dataset.pool ? JSON.parse(modal.dataset.pool) : [];
+    const triggerBtn = document.querySelector<HTMLButtonElement>("#surprise-trigger");
+    const closeBtn = document.querySelector<HTMLButtonElement>("#surprise-close");
+    const rerollBtn = document.querySelector<HTMLButtonElement>("#surprise-reroll");
+    const imgEl = document.querySelector<HTMLImageElement>("#surprise-img");
+    const catEl = document.querySelector<HTMLElement>("#surprise-cat");
+    const titleEl = document.querySelector<HTMLElement>("#surprise-modal-title");
+    const descEl = document.querySelector<HTMLElement>("#surprise-desc");
+    const playLink = document.querySelector<HTMLAnchorElement>("#surprise-play-link");
+
+    let lastPickedId = "";
+
+    function pickRandomGame() {
+      if (pool.length === 0) return;
+      let candidates = pool.filter((item) => item.id !== lastPickedId);
+      if (candidates.length === 0) candidates = pool;
+      const picked = candidates[Math.floor(Math.random() * candidates.length)];
+      lastPickedId = picked.id;
+
+      const isEn = document.documentElement.dataset.lang === "en";
+      if (imgEl) {
+        imgEl.src = picked.thumbnail;
+        imgEl.alt = isEn ? picked.titleEn : picked.title;
+      }
+      if (catEl) catEl.textContent = picked.primaryCategory;
+      if (titleEl) titleEl.textContent = isEn ? picked.titleEn : picked.title;
+      if (descEl) descEl.textContent = isEn ? picked.shortDescriptionEn : picked.shortDescription;
+      if (playLink) playLink.href = `/games/${picked.id}`;
+    }
+
+    function openModal() {
+      pickRandomGame();
+      if (!modal) return;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      modal.style.display = "flex";
+    }
+
+    function closeModal() {
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      modal.style.display = "none";
+    }
+
+    triggerBtn?.addEventListener("click", openModal);
+    rerollBtn?.addEventListener("click", pickRandomGame);
+    closeBtn?.addEventListener("click", closeModal);
+    modal?.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal && !modal.classList.contains("hidden")) {
+        closeModal();
+      }
+    });
+  </script>
+</BaseLayout>

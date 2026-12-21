@@ -1,18 +1,51 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import {
+  VALID_CATEGORY_IDS,
+  VALID_DEVICES,
+  type CategoryId,
+  type DeviceType,
+} from "../config/site";
+
+export interface KidIdeaMeta {
+  spark: string;
+  sparkEn: string;
+  note?: string;
+  noteEn?: string;
+}
+
+export interface StoreLinks {
+  appStore?: string;
+  googlePlay?: string;
+}
 
 export type Game = {
   id: string;
   title: string;
+  titleEn: string;
+  shortDescription: string;
+  shortDescriptionEn: string;
   description: string;
+  descriptionEn: string;
   howToPlay: string;
+  howToPlayEn: string;
   tips?: string;
+  tipsEn?: string;
   tags: string[];
+  categories: CategoryId[];
+  devices: DeviceType[];
   author: string;
   orientation: "portrait" | "landscape";
   aspectRatio: string;
   thumbnail?: string;
   externalUrl?: string;
+  landingUrl?: string;
+  storeLinks?: StoreLinks;
+  featured?: boolean;
+  featuredPitch?: string;
+  featuredPitchEn?: string;
+  isNew?: boolean;
+  kidIdea?: KidIdeaMeta;
   publishedAt: string;
 };
 
@@ -33,6 +66,23 @@ function requiredString(data: Record<string, unknown>, key: string, gamePath: st
   return value.trim();
 }
 
+function optionalString(data: Record<string, unknown>, key: string, gamePath: string): string | undefined {
+  const value = data[key];
+  if (value === undefined) return undefined;
+  if (typeof value !== "string" || value.trim().length === 0) {
+    throw new Error(`${gamePath}/game.json: "${key}" must be a non-empty string when provided.`);
+  }
+  return value.trim();
+}
+
+function optionalUrl(data: Record<string, unknown>, key: string, gamePath: string): string | undefined {
+  const value = optionalString(data, key, gamePath);
+  if (value !== undefined && !/^https?:\/\//.test(value)) {
+    throw new Error(`${gamePath}/game.json: "${key}" must be a valid http(s) URL when provided.`);
+  }
+  return value;
+}
+
 function validateGame(data: unknown, directoryName: string): Game {
   const gamePath = `public/games/${directoryName}`;
   if (!isRecord(data)) {
@@ -45,8 +95,17 @@ function validateGame(data: unknown, directoryName: string): Game {
   }
 
   const title = requiredString(data, "title", gamePath);
+  const titleEn = optionalString(data, "titleEn", gamePath) ?? title;
   const description = requiredString(data, "description", gamePath);
+  const descriptionEn = optionalString(data, "descriptionEn", gamePath) ?? description;
+  const shortDescription =
+    optionalString(data, "shortDescription", gamePath) ??
+    (description.length > 56 ? `${description.slice(0, 56)}…` : description);
+  const shortDescriptionEn = optionalString(data, "shortDescriptionEn", gamePath) ?? shortDescription;
   const howToPlay = requiredString(data, "howToPlay", gamePath);
+  const howToPlayEn = optionalString(data, "howToPlayEn", gamePath) ?? howToPlay;
+  const tips = optionalString(data, "tips", gamePath);
+  const tipsEn = optionalString(data, "tipsEn", gamePath);
   const author = requiredString(data, "author", gamePath);
   const orientation = requiredString(data, "orientation", gamePath);
   const aspectRatio = requiredString(data, "aspectRatio", gamePath);
@@ -66,29 +125,96 @@ function validateGame(data: unknown, directoryName: string): Game {
   if (!Array.isArray(tags) || tags.length === 0 || tags.some((tag) => typeof tag !== "string" || !tag.trim())) {
     throw new Error(`${gamePath}/game.json: "tags" must be a non-empty array of strings.`);
   }
-  if (data.tips !== undefined && (typeof data.tips !== "string" || !data.tips.trim())) {
-    throw new Error(`${gamePath}/game.json: "tips" must be a non-empty string when provided.`);
+
+  let categories: CategoryId[] = ["quick-play"];
+  if (data.categories !== undefined) {
+    if (
+      !Array.isArray(data.categories) ||
+      data.categories.length === 0 ||
+      data.categories.some((cat) => typeof cat !== "string" || !VALID_CATEGORY_IDS.includes(cat as CategoryId))
+    ) {
+      throw new Error(`${gamePath}/game.json: "categories" must contain valid CategoryId values.`);
+    }
+    categories = data.categories as CategoryId[];
   }
+
+  let devices: DeviceType[] = ["pc", "tablet", "mobile"];
+  if (data.devices !== undefined) {
+    if (
+      !Array.isArray(data.devices) ||
+      data.devices.length === 0 ||
+      data.devices.some((dev) => typeof dev !== "string" || !VALID_DEVICES.includes(dev as DeviceType))
+    ) {
+      throw new Error(`${gamePath}/game.json: "devices" must contain "pc", "tablet", or "mobile".`);
+    }
+    devices = data.devices as DeviceType[];
+  }
+
   if (data.thumbnail !== undefined && (typeof data.thumbnail !== "string" || !data.thumbnail.startsWith(`/games/${id}/`))) {
     throw new Error(`${gamePath}/game.json: "thumbnail" must be a local path inside the game's directory.`);
   }
-  if (data.externalUrl !== undefined && (typeof data.externalUrl !== "string" || !/^https?:\/\//.test(data.externalUrl))) {
-    throw new Error(`${gamePath}/game.json: "externalUrl" must be a valid http(s) URL when provided.`);
+
+  const externalUrl = optionalUrl(data, "externalUrl", gamePath);
+  const landingUrl = optionalUrl(data, "landingUrl", gamePath);
+
+  let storeLinks: StoreLinks | undefined;
+  if (data.storeLinks !== undefined) {
+    if (!isRecord(data.storeLinks)) {
+      throw new Error(`${gamePath}/game.json: "storeLinks" must be an object.`);
+    }
+    const appStore = optionalUrl(data.storeLinks, "appStore", gamePath);
+    const googlePlay = optionalUrl(data.storeLinks, "googlePlay", gamePath);
+    if (appStore || googlePlay) {
+      storeLinks = { ...(appStore ? { appStore } : {}), ...(googlePlay ? { googlePlay } : {}) };
+    }
   }
+
+  let kidIdea: KidIdeaMeta | undefined;
+  if (data.kidIdea !== undefined) {
+    if (!isRecord(data.kidIdea)) {
+      throw new Error(`${gamePath}/game.json: "kidIdea" must be an object.`);
+    }
+    kidIdea = {
+      spark: requiredString(data.kidIdea, "spark", gamePath),
+      sparkEn: optionalString(data.kidIdea, "sparkEn", gamePath) ?? requiredString(data.kidIdea, "spark", gamePath),
+      ...(optionalString(data.kidIdea, "note", gamePath) ? { note: optionalString(data.kidIdea, "note", gamePath) } : {}),
+      ...(optionalString(data.kidIdea, "noteEn", gamePath) ? { noteEn: optionalString(data.kidIdea, "noteEn", gamePath) } : {}),
+    };
+  }
+
+  const featured = typeof data.featured === "boolean" ? data.featured : false;
+  const isNew = typeof data.isNew === "boolean" ? data.isNew : false;
+  const featuredPitch = optionalString(data, "featuredPitch", gamePath);
+  const featuredPitchEn = optionalString(data, "featuredPitchEn", gamePath);
 
   return {
     id,
     title,
+    titleEn,
+    shortDescription,
+    shortDescriptionEn,
     description,
+    descriptionEn,
     howToPlay,
+    howToPlayEn,
     author,
     orientation,
     aspectRatio,
     publishedAt,
     tags: tags.map((tag) => (tag as string).trim()),
-    ...(typeof data.tips === "string" ? { tips: data.tips.trim() } : {}),
+    categories,
+    devices,
+    featured,
+    isNew,
+    ...(tips ? { tips } : {}),
+    ...(tipsEn ? { tipsEn } : {}),
     ...(typeof data.thumbnail === "string" ? { thumbnail: data.thumbnail } : {}),
-    ...(typeof data.externalUrl === "string" ? { externalUrl: data.externalUrl.trim() } : {}),
+    ...(externalUrl ? { externalUrl } : {}),
+    ...(landingUrl ? { landingUrl } : {}),
+    ...(storeLinks ? { storeLinks } : {}),
+    ...(featuredPitch ? { featuredPitch } : {}),
+    ...(featuredPitchEn ? { featuredPitchEn } : {}),
+    ...(kidIdea ? { kidIdea } : {}),
   };
 }
 
@@ -120,4 +246,12 @@ export function getGames(): Game[] {
       return validated;
     })
     .sort((left, right) => right.publishedAt.localeCompare(left.publishedAt) || left.title.localeCompare(right.title));
+}
+
+export function getFeaturedGame(games: Game[]): Game | undefined {
+  return games.find((g) => g.featured) ?? games[0];
+}
+
+export function getKidIdeaGames(games: Game[]): Game[] {
+  return games.filter((g) => g.kidIdea || g.categories.includes("kid-ideas"));
 }

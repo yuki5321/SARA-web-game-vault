@@ -1,7 +1,14 @@
 ---
+import { siteConfig } from "../config/site";
+
 const { placement } = Astro.props;
 ---
 
-<aside class="ad-placeholder" aria-label="広告掲載予定">
-  <span class="font-mono-tech uppercase">AD SLOT // {placement}</span>
-</aside>
+{siteConfig.features.showAds && (
+  <aside
+    class="grid min-h-20 place-items-center rounded-2xl border border-dashed border-[#CFCBC0] bg-[#EFECE5]/60 text-xs font-medium tracking-wider text-[#777770]"
+    aria-label="広告枠"
+  >
+    <span>AD // {placement}</span>
+  </aside>
+)}

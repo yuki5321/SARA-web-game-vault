@@ -1,14 +1,23 @@
 {
   "id": "salada-da",
   "title": "サラダ打 - SALAD BAR TYPING CAFE",
+  "titleEn": "Salada-Da — Salad Bar Typing Cafe",
+  "shortDescription": "流れてくるサラダボウルを爆速タイピングで盛り付けるカフェ・タイピング。",
+  "shortDescriptionEn": "Type fast to load fresh ingredients onto conveyor-belt salad bowls.",
   "description": "おしゃれなサラダバー・カフェを舞台に、流れてくるボウルのお題をローマ字でタイピングして新鮮な具材を盛り付けるPC向けタイピングゲーム！「デイリー・グリーン」「オーガニック・デリ」「深淵のクレイジー・バー」の3コースを収録し、ビュッフェ料金以上の元を取ってオンラインランキング上位を目指そう！",
+  "descriptionEn": "Set in a cozy salad bar cafe, type romaji prompts to load crisp veggies and toppings onto moving bowls before they fall off the belt. Beat the buffet price across 3 courses and climb the daily leaderboard!",
   "howToPlay": "【使用環境】このゲームはPCの物理キーボード専用です（日本語IMEをオフ・半角英数にしてプレイしてください）。\n【コース選択】← → キーまたは 1〜3 キーで3つのコース（デイリー・グリーン ¥2,980 / オーガニック・デリ ¥4,980 / 深淵のクレイジー・バー ¥9,800）から選び、Enter キーでご来店（Space キーでスタート）します。\n【ルール】流れてくるボウルが廃棄口に落ちる前にお題をローマ字入力します。打ち進めるほど葉物・メイン・トッピングがボウルに盛られ、完成すると金額が加算されます。\n【フィーバー＆ランキング】ノーミスで5皿連続完成させると残り時間が延びるフィーバーボーナスが発生！タイトル画面で R キーを押すとオンラインランキング（TODAY'S BEST）も確認できます。",
+  "howToPlayEn": "[Requirements] Physical PC keyboard recommended (switch to direct alphanumeric input).\n[Course Select] Use Left/Right or 1–3 keys to choose a course, then press Enter / Space to start.\n[Goal] Type each word before the bowl drops off the conveyor. Chain 5 flawless bowls for a Fever time bonus! Press R on the title screen to check the online leaderboard.",
   "tips": "タイプミスをしないことが最大の攻略ポイントです。ミスせず5皿連続で完成させるごとに残り時間が＋1.5秒延びるため、焦って速く打つよりも正確さを優先した方が結果的に多くのお皿を盛り付けられます。まずは「1. デイリー・グリーン」で黒字（お会計以上の金額）を達成してから上位コースに挑戦しましょう！",
+  "tipsEn": "Accuracy beats raw speed: every 5 consecutive error-free bowls adds +1.5 seconds to your timer. Aim to turn a profit on Daily Green before tackling the Crazy Bar.",
   "tags": ["タイピング", "カフェ", "ランキング", "PC専用"],
+  "categories": ["quick-play", "challenge", "experimental"],
+  "devices": ["pc"],
   "author": "Noel",
   "orientation": "landscape",
   "aspectRatio": "16/9",
   "publishedAt": "2026-10-17",
   "thumbnail": "/games/salada-da/thumbnail.png",
-  "externalUrl": "https://salada-da.sara-wallpaper68.workers.dev"
+  "externalUrl": "https://salada-da.sara-wallpaper68.workers.dev",
+  "isNew": true
 }

@@ -1,14 +1,28 @@
 {
   "id": "cat-vs-alien-mice",
   "title": "スペースキャット vs ネズミ宇宙人",
+  "titleEn": "Space Cat vs Alien Mice",
+  "shortDescription": "2段ジャンプと衝撃波でUFOネズミ軍団を吹き飛ばす2Dアクション。",
+  "shortDescriptionEn": "Double-jump and claw-slash your way through UFO alien mice.",
   "description": "ツメの衝撃波スラッシャーと2段ジャンプを駆使してネズミ宇宙人の軍勢を撃退！コインを集めて30秒無敵の「ハイパークローキャノン」を発動し、カギを手に入れて最右端の脱出ゲートを目指す横スクロール2Dアクションゲームです。",
+  "descriptionEn": "Fend off an army of alien mice using double jumps and energy claw slashes! Collect 10 coins to unleash the 30-second invincible Hyper Claw Cannon, defeat the boss for the key, and reach the escape portal.",
   "howToPlay": "【左右移動】A / D キー、矢印キー（← / →）、または画面左下の ◀ / ▶ ボタンで移動します。\n【ジャンプ・踏みつけ】Space / W / ↑ キー（スマホは🐾ボタン）でジャンプ＆空中2段ジャンプ！敵の頭上に着地して踏みつけることもできます。\n【放出攻撃】J / X / Z / Enter キーまたは左クリック（スマホは⚡ボタン）で前方にツメの衝撃波を発射します。\n【無敵モード＆クリア条件】敵や「？」ブロックから出るコインを10枚集めると30秒間無敵になり、3WAY貫通波＆体当たりで敵を一掃できます。ステージ内のボスネズミを倒してカギ（🔑）を入手し、最右端の脱出ゲートへ到達すればステージクリアです！",
+  "howToPlayEn": "[Move] A / D, Arrow keys, or on-screen ◀ / ▶ buttons.\n[Jump] Space / W / Up (or 🐾 button) for jump & mid-air double jump. Stomp enemies from above!\n[Slash Attack] J / X / Z / Enter / Click (or ⚡ button) to fire claw energy waves.\n[Goal] Collect 10 coins for 30s invincibility, beat the boss mouse for the key, and reach the far-right exit gate.",
   "tips": "空中でもう一度ジャンプできる「2段ジャンプ」を使うと、高い足場やUFOネズミの攻撃も楽にかわせます。コインがあと少しで10枚になりそうな時は、強敵やボスエリアの直前で10枚目を取ると無敵モードで一気に突破できます。",
+  "tipsEn": "Save your 10th coin right before tough UFO clusters or the boss room so you can plow straight through with invincibility.",
   "tags": ["アクション", "横スクロール", "SF", "爽快"],
+  "categories": ["challenge", "quick-play", "kid-ideas"],
+  "devices": ["pc", "tablet", "mobile"],
   "author": "Noel",
   "orientation": "landscape",
   "aspectRatio": "4/3",
   "publishedAt": "2026-10-17",
   "thumbnail": "/games/cat-vs-alien-mice/thumbnail.png",
-  "externalUrl": "https://noelvesperspacecat.netlify.app/"
+  "externalUrl": "https://noelvesperspacecat.netlify.app/",
+  "kidIdea": {
+    "spark": "「宇宙服を着た猫が、UFOに乗ったネズミ宇宙人たちをツメの衝撃波でやっつける話にしよう！」",
+    "sparkEn": "\"What if a cat in a spacesuit fought alien mice in UFOs using glowing claw shockwaves?\"",
+    "note": "猫とネズミの定番バトルを宇宙スケールに広げたアイデアを、2段ジャンプ＆無敵フィーバー付きの本格2Dアクションに仕上げました。",
+    "noteEn": "Classic cat-and-mouse rivalry scaled up to outer space, crafted into a snappy 2D action platformer."
+  }
 }

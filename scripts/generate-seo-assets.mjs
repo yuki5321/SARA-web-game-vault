@@ -31,6 +31,7 @@ const gameUrls = await Promise.all(
 
 const urls = [
   { path: "/", lastmod: gameUrls.map((game) => game.lastmod).sort().at(-1) },
+  { path: "/terms/" },
   { path: "/privacy/" },
   { path: "/contact/" },
   ...gameUrls,
