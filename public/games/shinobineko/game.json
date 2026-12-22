@@ -1,0 +1,23 @@
+{
+  "id": "shinobineko",
+  "title": "しのびねこ 〜こたつの煮干し大作戦〜",
+  "titleEn": "Shinobi Neko — Kotatsu Sardine Heist",
+  "shortDescription": "長押しでそろ〜り前進、振り向いたら指を離して寝たふり！和室ステルスアクション。",
+  "shortDescriptionEn": "Hold to tiptoe toward the kotatsu sardines, release to play dead when spotted!",
+  "description": "こたつの上に置かれた極上の煮干しを狙え！畳の和室を舞台に、飼い主やふすまのお母さんに気づかれないようじりじり忍び寄るコミカルなステルスアクションゲームです。ちゃとら・はちわれ・みけの3匹から好きなねこを選び、抜き足差し足ピチカートBGMに合わせて煮干し奪取を目指そう！",
+  "descriptionEn": "Sneak across a cozy tatami room to snatch the prized dried sardines sitting on the kotatsu! Hold to creep forward while dodging noisy obstacles, and let go instantly to pretend you're fast asleep whenever the owner turns around or Mom peeks through the sliding door.",
+  "howToPlay": "【前進＆回避】画面を長押しするとじりじり前進し、押したまま左右にスライドして障害物をよけます（PCではマウス長押し＋左右移動、または Space＋←→ キーでも操作可能）。\n【寝たふりステルス】飼い主が振り向きそうになったり、ふすまからお母さんが覗いたら、すかさず指（キー）を離して「寝たふり」！\n【音の出るワナに注意】段ボールをよけながら、新聞紙・鈴・毛糸玉に触れないよう注意しましょう。音が出るとすぐ振り向かれます！\n【ねこ＆難易度選択】ちゃとら・はちわれ・みけの3匹と、かんたん・ふつう・むずかしいの3段階から選べます。",
+  "howToPlayEn": "[Creep & Dodge] Press and hold to tiptoe forward, and slide left/right to dodge obstacles (on PC: hold mouse + move, or Space + Left/Right arrows).\n[Play Dead] Release immediately to pretend you're sleeping whenever the owner glances back or Mom peeks from the fusuma door!\n[Watch Out for Noise] Avoid cardboard boxes and noisy traps like newspapers, bells, and yarn balls.\n[Customize] Pick from 3 cats (Tabby, Tuxedo, Calico) and 3 difficulty levels.",
+  "tips": "長押し中だけ鳴る抜き足差し足BGMがピタッと止まるタイミングが快感です！飼い主が動く予兆を見逃さず、欲張らずにこまめに指を離して「寝たふり」するのがSランク＆ベストタイム更新のコツです。",
+  "tipsEn": "Don't get greedy near noisy traps—short, rhythmic creeps with quick sleep pauses are the secret to earning an S rank and beating your best time.",
+  "tags": ["ステルス", "アクション", "猫", "和室", "短時間"],
+  "categories": ["silly", "quick-play", "challenge"],
+  "devices": ["mobile", "tablet", "pc"],
+  "author": "Noel",
+  "orientation": "portrait",
+  "aspectRatio": "420/740",
+  "publishedAt": "2026-12-22",
+  "thumbnail": "/games/shinobineko/thumbnail.png",
+  "externalUrl": "https://cheery-jalebi-20a30d.netlify.app/",
+  "isNew": true
+}

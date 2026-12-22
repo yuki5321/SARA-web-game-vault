@@ -1,6 +1,7 @@
 const INITIAL_STATS = {
   total: 1240,
   games: {
+    "shinobineko": 58,
     "niksen-forest": 64,
     "salada-da": 186,
     "cat-vs-alien-mice": 243,
