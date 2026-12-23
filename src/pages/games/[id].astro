@@ -1,6 +1,7 @@
 ---
 import AdBanner from "../../components/AdBanner.astro";
 import GameCard from "../../components/GameCard.astro";
+import GameCommunity from "../../components/GameCommunity.astro";
 import { getCategoryMeta, siteConfig, type DeviceType } from "../../config/site";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { getGames } from "../../lib/games";
@@ -190,6 +191,9 @@ const structuredData = {
     <div class="mx-auto mt-8 max-w-4xl">
       <AdBanner placement="ゲーム画面下部" />
     </div>
+
+    <!-- Reactions & Moderated Players' Voice -->
+    <GameCommunity gameId={game.id} />
 
     <!-- Details & Meta Grid -->
     <section class="mx-auto mt-10 grid max-w-4xl grid-cols-1 gap-6 lg:grid-cols-12">

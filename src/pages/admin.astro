@@ -1,0 +1,323 @@
+---
+import { siteConfig } from "../config/site";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getGames } from "../lib/games";
+
+const games = getGames();
+const gameTitles = Object.fromEntries(games.map((g) => [g.id, g.title]));
+---
+
+<BaseLayout title="コメント承認管理" description="管理人専用のコメント・アイデア承認ページ。" noIndex={true}>
+  <section class="page-shell py-10 sm:py-14">
+    <div class="mx-auto max-w-3xl">
+      <p class="eyebrow text-[#5271FF]">ADMIN MODERATION</p>
+      <h1 class="mt-1.5 text-2xl font-extrabold text-[#242424] sm:text-3xl">
+        コメント＆アイデア承認管理
+      </h1>
+      <p class="mt-1.5 text-xs text-[#777770]">
+        承認したコメントだけが各ゲームページの「みんなの声」に表示されます。
+      </p>
+
+      <!-- Login Panel -->
+      <div id="admin-login-panel" class="surface-paper mt-6 p-6 sm:p-8">
+        <form id="admin-login-form" class="space-y-4">
+          <div>
+            <label for="admin-password" class="block text-xs font-bold text-[#242424]">管理用パスワード</label>
+            <input
+              id="admin-password"
+              type="password"
+              required
+              placeholder="Cloudflare Pages の ADMIN_PASSWORD を入力"
+              class="mt-2 w-full rounded-xl border border-[#DDDAD0] bg-[#F7F6F2] px-4 py-2.5 text-sm text-[#242424] focus:border-[#5271FF] focus:outline-none"
+            />
+          </div>
+          <p id="admin-login-error" class="hidden text-xs font-semibold text-[#FF805D]"></p>
+          <button type="submit" class="btn-ink cursor-pointer">ログイン</button>
+        </form>
+      </div>
+
+      <!-- Moderation Dashboard -->
+      <div id="admin-dashboard" class="mt-6 hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2" role="tablist">
+            <button data-admin-tab="pending" type="button" class="admin-tab cursor-pointer rounded-full border border-[#242424] bg-[#242424] px-4 py-1.5 text-xs font-bold text-[#F7F6F2]">
+              承認待ち <span id="badge-pending">(0)</span>
+            </button>
+            <button data-admin-tab="approved" type="button" class="admin-tab cursor-pointer rounded-full border border-[#DDDAD0] bg-[#FFFFFF] px-4 py-1.5 text-xs font-bold text-[#777770]">
+              公開中 <span id="badge-approved">(0)</span>
+            </button>
+            <button data-admin-tab="ideas" type="button" class="admin-tab cursor-pointer rounded-full border border-[#DDDAD0] bg-[#FFFFFF] px-4 py-1.5 text-xs font-bold text-[#777770]">
+              届いたアイデア <span id="badge-ideas">(0)</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="admin-refresh" type="button" class="btn-outline cursor-pointer !py-1.5 !px-3.5 text-xs">↻ 更新</button>
+            <button id="admin-logout" type="button" class="btn-outline cursor-pointer !py-1.5 !px-3.5 text-xs">ログアウト</button>
+          </div>
+        </div>
+
+        <p id="kv-warning" class="hidden rounded-xl border border-[#EFE3B0] bg-[#FFF9E0] px-4 py-3 text-xs text-[#555550]">
+          ※ 現在永続KV（<code>STATS_KV</code> または <code>COMMUNITY_KV</code>）が未接続のため一時キャッシュ動作中です。Cloudflare Pages の KV バインディングを設定すると完全に永続保存されます。
+        </p>
+
+        <div id="admin-list" class="space-y-3"></div>
+      </div>
+    </div>
+  </section>
+
+  <script id="admin-game-titles" type="application/json" set:html={JSON.stringify(gameTitles).replace(/</g, "\\u003c")} />
+
+  <script>
+    const TOKEN_KEY = "noel_admin_token_session";
+    const titlesEl = document.querySelector<HTMLScriptElement>("#admin-game-titles");
+    const gameTitles: Record<string, string> = titlesEl ? JSON.parse(titlesEl.textContent || "{}") : {};
+
+    const loginPanel = document.querySelector<HTMLElement>("#admin-login-panel");
+    const loginForm = document.querySelector<HTMLFormElement>("#admin-login-form");
+    const passwordInput = document.querySelector<HTMLInputElement>("#admin-password");
+    const loginError = document.querySelector<HTMLElement>("#admin-login-error");
+    const dashboard = document.querySelector<HTMLElement>("#admin-dashboard");
+    const listEl = document.querySelector<HTMLElement>("#admin-list");
+    const kvWarning = document.querySelector<HTMLElement>("#kv-warning");
+
+    interface ModerationItem {
+      id: string;
+      gameId?: string;
+      nickname: string;
+      message: string;
+      createdAt: string;
+      status?: string;
+    }
+
+    interface ModerationState {
+      hasPersistentStore: boolean;
+      pendingComments: ModerationItem[];
+      approvedComments: ModerationItem[];
+      ideas: ModerationItem[];
+    }
+
+    let activeTab: "pending" | "approved" | "ideas" = "pending";
+    let stateData: ModerationState = {
+      hasPersistentStore: true,
+      pendingComments: [],
+      approvedComments: [],
+      ideas: [],
+    };
+
+    function getToken(): string {
+      try {
+        return sessionStorage.getItem(TOKEN_KEY) || "";
+      } catch {
+        return "";
+      }
+    }
+
+    function setToken(token: string) {
+      try {
+        if (token) sessionStorage.setItem(TOKEN_KEY, token);
+        else sessionStorage.removeItem(TOKEN_KEY);
+      } catch {
+        // Ignore
+      }
+    }
+
+    function formatDateTime(iso: string): string {
+      try {
+        const d = new Date(iso);
+        return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+      } catch {
+        return iso;
+      }
+    }
+
+    function renderDashboard() {
+      const pendingBadge = document.querySelector("#badge-pending");
+      const approvedBadge = document.querySelector("#badge-approved");
+      const ideasBadge = document.querySelector("#badge-ideas");
+      if (pendingBadge) pendingBadge.textContent = `(${stateData.pendingComments.length})`;
+      if (approvedBadge) approvedBadge.textContent = `(${stateData.approvedComments.length})`;
+      if (ideasBadge) ideasBadge.textContent = `(${stateData.ideas.length})`;
+
+      kvWarning?.classList.toggle("hidden", stateData.hasPersistentStore);
+
+      document.querySelectorAll<HTMLButtonElement>(".admin-tab").forEach((btn) => {
+        const isActive = btn.dataset.adminTab === activeTab;
+        btn.classList.toggle("bg-[#242424]", isActive);
+        btn.classList.toggle("border-[#242424]", isActive);
+        btn.classList.toggle("text-[#F7F6F2]", isActive);
+        btn.classList.toggle("bg-[#FFFFFF]", !isActive);
+        btn.classList.toggle("border-[#DDDAD0]", !isActive);
+        btn.classList.toggle("text-[#777770]", !isActive);
+      });
+
+      if (!listEl) return;
+      listEl.innerHTML = "";
+
+      const items =
+        activeTab === "pending"
+          ? stateData.pendingComments
+          : activeTab === "approved"
+            ? stateData.approvedComments
+            : stateData.ideas;
+
+      if (items.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "surface-paper p-8 text-center text-xs text-[#777770]";
+        empty.textContent =
+          activeTab === "pending"
+            ? "承認待ちのコメントはありません。"
+            : activeTab === "approved"
+              ? "公開中のコメントはまだありません。"
+              : "届いたアイデアはまだありません。";
+        listEl.appendChild(empty);
+        return;
+      }
+
+      items.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "surface-paper p-5";
+
+        const metaRow = document.createElement("div");
+        metaRow.className = "flex flex-wrap items-center justify-between gap-2 text-xs";
+
+        const leftMeta = document.createElement("div");
+        leftMeta.className = "flex flex-wrap items-center gap-2";
+
+        if (item.gameId) {
+          const gameBadge = document.createElement("span");
+          gameBadge.className = "rounded-full bg-[#EFECE5] px-2.5 py-0.5 text-[11px] font-bold text-[#242424]";
+          gameBadge.textContent = gameTitles[item.gameId] || item.gameId;
+          leftMeta.appendChild(gameBadge);
+        } else {
+          const ideaBadge = document.createElement("span");
+          ideaBadge.className = "rounded-full bg-[#FFF2C2] px-2.5 py-0.5 text-[11px] font-bold text-[#242424]";
+          ideaBadge.textContent = "KID IDEA";
+          leftMeta.appendChild(ideaBadge);
+        }
+
+        const nick = document.createElement("span");
+        nick.className = "font-bold text-[#242424]";
+        nick.textContent = item.nickname || "ななし";
+        leftMeta.appendChild(nick);
+
+        const time = document.createElement("span");
+        time.className = "font-display text-[11px] text-[#777770]";
+        time.textContent = formatDateTime(item.createdAt);
+
+        metaRow.appendChild(leftMeta);
+        metaRow.appendChild(time);
+
+        const body = document.createElement("p");
+        body.className = "mt-3 whitespace-pre-line text-sm leading-relaxed text-[#242424]";
+        body.textContent = item.message;
+
+        const actions = document.createElement("div");
+        actions.className = "mt-4 flex flex-wrap gap-2 border-t border-[#EFECE5] pt-3";
+
+        const kind = activeTab === "ideas" ? "idea" : "comment";
+
+        if (activeTab === "pending") {
+          const approveBtn = document.createElement("button");
+          approveBtn.type = "button";
+          approveBtn.className = "btn-blue cursor-pointer !py-1.5 !px-4 text-xs";
+          approveBtn.textContent = "✓ 承認して公開";
+          approveBtn.addEventListener("click", () => runAction("approve", item.id, kind));
+          actions.appendChild(approveBtn);
+        } else if (activeTab === "approved") {
+          const unpubBtn = document.createElement("button");
+          unpubBtn.type = "button";
+          unpubBtn.className = "btn-outline cursor-pointer !py-1.5 !px-4 text-xs";
+          unpubBtn.textContent = "非公開に戻す";
+          unpubBtn.addEventListener("click", () => runAction("unpublish", item.id, kind));
+          actions.appendChild(unpubBtn);
+        }
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "cursor-pointer rounded-full border border-[#FF805D]/40 bg-[#FFF3EF] px-4 py-1.5 text-xs font-bold text-[#D94E28] transition hover:bg-[#FF805D] hover:text-white";
+        delBtn.textContent = "削除";
+        delBtn.addEventListener("click", () => runAction("delete", item.id, kind));
+        actions.appendChild(delBtn);
+
+        card.appendChild(metaRow);
+        card.appendChild(body);
+        card.appendChild(actions);
+        listEl.appendChild(card);
+      });
+    }
+
+    async function loadModeration(token: string) {
+      const res = await fetch("/api/admin/moderation", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data?.error || "ログインに失敗しました。");
+      }
+      stateData = data;
+      loginPanel?.classList.add("hidden");
+      dashboard?.classList.remove("hidden");
+      renderDashboard();
+    }
+
+    async function runAction(action: "approve" | "unpublish" | "delete", id: string, kind: "comment" | "idea") {
+      const token = getToken();
+      if (!token) return;
+      const res = await fetch("/api/admin/moderation", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ action, id, kind }),
+      });
+      if (res.ok) {
+        stateData = await res.json();
+        renderDashboard();
+      }
+    }
+
+    loginForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const pw = passwordInput?.value.trim() || "";
+      if (!pw) return;
+      loginError?.classList.add("hidden");
+      try {
+        await loadModeration(pw);
+        setToken(pw);
+      } catch (err) {
+        if (loginError) {
+          loginError.textContent = err instanceof Error ? err.message : "エラーが発生しました。";
+          loginError.classList.remove("hidden");
+        }
+      }
+    });
+
+    document.querySelectorAll<HTMLButtonElement>(".admin-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeTab = (btn.dataset.adminTab as "pending" | "approved" | "ideas") || "pending";
+        renderDashboard();
+      });
+    });
+
+    document.querySelector("#admin-refresh")?.addEventListener("click", () => {
+      const token = getToken();
+      if (token) loadModeration(token).catch(() => {});
+    });
+
+    document.querySelector("#admin-logout")?.addEventListener("click", () => {
+      setToken("");
+      dashboard?.classList.add("hidden");
+      loginPanel?.classList.remove("hidden");
+      if (passwordInput) passwordInput.value = "";
+    });
+
+    const existing = getToken();
+    if (existing) {
+      loadModeration(existing).catch(() => {
+        setToken("");
+      });
+    }
+  </script>
+</BaseLayout>

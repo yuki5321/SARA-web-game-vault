@@ -8,6 +8,7 @@ const {
   title,
   description = siteConfig.brand.descriptionJa,
   canonicalPath = "/",
+  noIndex = false,
 } = Astro.props;
 
 const isHome = !title || title === siteConfig.brand.name;
@@ -24,6 +25,7 @@ const canonical = Astro.site ? new URL(normalizedCanonicalPath, Astro.site) : un
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    {noIndex && <meta name="robots" content="noindex, nofollow" />}
     <meta name="theme-color" content="#F7F6F2" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={siteConfig.brand.name} />

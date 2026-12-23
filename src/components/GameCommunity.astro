@@ -1,0 +1,393 @@
+---
+const { gameId } = Astro.props as { gameId: string };
+
+const reactions = [
+  { key: "silly", emoji: "😂", ja: "くだらなすぎ", en: "Silly" },
+  { key: "addicting", emoji: "🔥", ja: "意外とアツい", en: "Addicting" },
+  { key: "hard", emoji: "🤯", ja: "むずかしい", en: "Hard" },
+  { key: "chill", emoji: "✨", ja: "癒された", en: "Chill" },
+  { key: "cleared", emoji: "🏆", ja: "クリアした！", en: "Cleared!" },
+];
+---
+
+<section
+  id="game-community"
+  data-community-game-id={gameId}
+  class="mx-auto mt-10 max-w-4xl space-y-6"
+  aria-label="リアクションとみんなの声"
+>
+  <!-- 1. One-Tap Reactions (Instant, Spam-Free) -->
+  <div class="surface-paper p-6 sm:p-7">
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <div>
+        <p class="eyebrow text-[#5271FF]">REACTIONS</p>
+        <h2 class="mt-1 text-lg font-extrabold text-[#242424]">
+          <span class="lang-ja">遊んだ感想をワンタップ！</span>
+          <span class="lang-en font-display">Quick Reactions</span>
+        </h2>
+      </div>
+      <p class="text-xs text-[#777770]">
+        <span class="lang-ja">登録不要・いくつでも押せます</span>
+        <span class="lang-en">Tap to react · No login needed</span>
+      </p>
+    </div>
+
+    <div class="mt-4 flex flex-wrap gap-2.5" role="group" aria-label="ゲームへのリアクション">
+      {reactions.map((item) => (
+        <button
+          type="button"
+          data-reaction-btn={item.key}
+          aria-pressed="false"
+          class="reaction-btn inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#DDDAD0] bg-[#F7F6F2] px-4 py-2 text-xs font-bold text-[#242424] transition hover:border-[#242424] hover:bg-[#FFFFFF]"
+        >
+          <span class="text-base leading-none" aria-hidden="true">{item.emoji}</span>
+          <span class="lang-ja">{item.ja}</span>
+          <span class="lang-en font-display">{item.en}</span>
+          <span
+            data-reaction-count={item.key}
+            class="font-display ml-0.5 rounded-full bg-[#FFFFFF] px-2 py-0.5 text-[11px] font-bold tabular-nums text-[#777770]"
+          >
+            0
+          </span>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 2. Moderated Players' Voice (Approved Only + Safe Submission Form) -->
+  <div class="surface-paper p-6 sm:p-7">
+    <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#EFECE5] pb-4">
+      <div>
+        <p class="eyebrow text-[#FF805D]">PLAYERS' VOICE</p>
+        <h2 class="mt-1 text-lg font-extrabold text-[#242424]">
+          <span class="lang-ja">みんなの声</span>
+          <span class="lang-en font-display">Player Comments</span>
+        </h2>
+      </div>
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-[#E4E2DA] bg-[#F7F6F2] px-3 py-1 text-[11px] font-semibold text-[#777770]">
+        <span class="size-1.5 rounded-full bg-[#A8DDA8]" aria-hidden="true"></span>
+        <span class="lang-ja">承認制・あんしん運営</span>
+        <span class="lang-en">Moderated for safety</span>
+      </span>
+    </div>
+
+    <!-- Approved Comments List -->
+    <div id="approved-comments-list" class="mt-5 space-y-3">
+      <p id="comments-empty" class="rounded-xl border border-dashed border-[#DDDAD0] bg-[#F7F6F2]/70 px-4 py-6 text-center text-xs text-[#777770]">
+        <span class="lang-ja">まだコメントはありません。最初のひとことを送ってみよう！</span>
+        <span class="lang-en">No comments yet. Be the first to share a note!</span>
+      </p>
+    </div>
+
+    <!-- Safe Submission Form -->
+    <form id="comment-form" class="mt-6 rounded-xl border border-[#E4E2DA] bg-[#F7F6F2] p-4 sm:p-5" novalidate>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p class="text-xs font-extrabold text-[#242424]">
+          <span class="lang-ja">ひとこと感想を送る</span>
+          <span class="lang-en font-display">Leave a Note</span>
+        </p>
+        <p class="text-[11px] text-[#777770]">
+          <span class="lang-ja">※本名・学校名・連絡先は書かないでね（確認後に公開）</span>
+          <span class="lang-en">No personal info please · Appears after review</span>
+        </p>
+      </div>
+
+      <!-- Honeypot field for bots -->
+      <input type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+
+      <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-12">
+        <div class="sm:col-span-4">
+          <label for="comment-nickname" class="sr-only">ニックネーム</label>
+          <input
+            id="comment-nickname"
+            name="nickname"
+            type="text"
+            maxlength="20"
+            placeholder="ニックネーム（任意）"
+            class="w-full rounded-xl border border-[#DDDAD0] bg-[#FFFFFF] px-3.5 py-2.5 text-xs text-[#242424] placeholder:text-[#9A9A92] focus:border-[#5271FF] focus:outline-none"
+          />
+        </div>
+        <div class="sm:col-span-8">
+          <label for="comment-message" class="sr-only">ひとこと感想</label>
+          <textarea
+            id="comment-message"
+            name="message"
+            rows="2"
+            maxlength="120"
+            required
+            placeholder="おもしろかったところ、難しかったところをひとこと！（120文字まで）"
+            class="w-full resize-none rounded-xl border border-[#DDDAD0] bg-[#FFFFFF] px-3.5 py-2.5 text-xs leading-relaxed text-[#242424] placeholder:text-[#9A9A92] focus:border-[#5271FF] focus:outline-none"
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span id="comment-char-count" class="font-display text-[11px] font-medium tabular-nums text-[#777770]">0 / 120</span>
+          <p id="comment-status" class="text-xs font-semibold" role="status" aria-live="polite"></p>
+        </div>
+
+        <button id="comment-submit" type="submit" class="btn-ink cursor-pointer !py-2 !px-5 text-xs">
+          <span class="lang-ja">感想を送る</span>
+          <span class="lang-en">SEND NOTE</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<script>
+  const communityRoot = document.querySelector<HTMLElement>("#game-community");
+  const gameId = communityRoot?.dataset.communityGameId;
+
+  if (communityRoot && gameId) {
+    // --- 1. One-Tap Reactions ---
+    const REACTED_STORAGE_KEY = `noel_reacted_${gameId}`;
+    const REACTION_CACHE_KEY = `noel_reaction_counts_${gameId}`;
+
+    function getUserReacted(): Record<string, boolean> {
+      try {
+        return JSON.parse(localStorage.getItem(REACTED_STORAGE_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveUserReacted(map: Record<string, boolean>) {
+      try {
+        localStorage.setItem(REACTED_STORAGE_KEY, JSON.stringify(map));
+      } catch {
+        // Ignore
+      }
+    }
+
+    function loadCachedCounts(): Record<string, number> {
+      try {
+        return JSON.parse(localStorage.getItem(REACTION_CACHE_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveCachedCounts(counts: Record<string, number>) {
+      try {
+        localStorage.setItem(REACTION_CACHE_KEY, JSON.stringify(counts));
+      } catch {
+        // Ignore
+      }
+    }
+
+    let currentCounts: Record<string, number> = {
+      silly: 0,
+      addicting: 0,
+      hard: 0,
+      chill: 0,
+      cleared: 0,
+      ...loadCachedCounts(),
+    };
+    const userReacted = getUserReacted();
+
+    function renderReactions() {
+      communityRoot?.querySelectorAll<HTMLButtonElement>("[data-reaction-btn]").forEach((btn) => {
+        const key = btn.dataset.reactionBtn;
+        if (!key) return;
+        const active = Boolean(userReacted[key]);
+        btn.setAttribute("aria-pressed", String(active));
+        btn.classList.toggle("bg-[#242424]", active);
+        btn.classList.toggle("border-[#242424]", active);
+        btn.classList.toggle("text-[#F7F6F2]", active);
+        btn.classList.toggle("bg-[#F7F6F2]", !active);
+        btn.classList.toggle("border-[#DDDAD0]", !active);
+        btn.classList.toggle("text-[#242424]", !active);
+
+        const countEl = btn.querySelector<HTMLElement>(`[data-reaction-count="${key}"]`);
+        if (countEl) {
+          countEl.textContent = String(currentCounts[key] ?? 0);
+          countEl.classList.toggle("bg-[#FFD84D]", active);
+          countEl.classList.toggle("text-[#242424]", active);
+          countEl.classList.toggle("bg-[#FFFFFF]", !active);
+          countEl.classList.toggle("text-[#777770]", !active);
+        }
+      });
+    }
+
+    renderReactions();
+
+    // Sync reaction counts from server
+    fetch(`/api/reactions?gameId=${encodeURIComponent(gameId)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.counts) {
+          currentCounts = { ...currentCounts, ...data.counts };
+          saveCachedCounts(currentCounts);
+          renderReactions();
+        }
+      })
+      .catch(() => {});
+
+    communityRoot.querySelectorAll<HTMLButtonElement>("[data-reaction-btn]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const key = btn.dataset.reactionBtn;
+        if (!key) return;
+        const wasActive = Boolean(userReacted[key]);
+        const delta = wasActive ? -1 : 1;
+        userReacted[key] = !wasActive;
+        currentCounts[key] = Math.max(0, (currentCounts[key] ?? 0) + delta);
+        saveUserReacted(userReacted);
+        saveCachedCounts(currentCounts);
+        renderReactions();
+
+        try {
+          const res = await fetch("/api/reactions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ gameId, type: key, delta }),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data?.counts) {
+              currentCounts = { ...currentCounts, ...data.counts };
+              saveCachedCounts(currentCounts);
+              renderReactions();
+            }
+          }
+        } catch {
+          // Local optimistic fallback stays intact
+        }
+      });
+    });
+
+    // --- 2. Moderated Comments ---
+    const listEl = document.querySelector<HTMLElement>("#approved-comments-list");
+    const emptyEl = document.querySelector<HTMLElement>("#comments-empty");
+    const formEl = document.querySelector<HTMLFormElement>("#comment-form");
+    const msgInput = document.querySelector<HTMLTextAreaElement>("#comment-message");
+    const nickInput = document.querySelector<HTMLInputElement>("#comment-nickname");
+    const charCountEl = document.querySelector<HTMLElement>("#comment-char-count");
+    const statusEl = document.querySelector<HTMLElement>("#comment-status");
+    const submitBtn = document.querySelector<HTMLButtonElement>("#comment-submit");
+
+    interface ApprovedComment {
+      id: string;
+      nickname: string;
+      message: string;
+      createdAt: string;
+    }
+
+    function formatDate(iso: string): string {
+      try {
+        const d = new Date(iso);
+        return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
+      } catch {
+        return "";
+      }
+    }
+
+    function renderComments(comments: ApprovedComment[]) {
+      if (!listEl) return;
+      listEl.querySelectorAll("[data-comment-item]").forEach((el) => el.remove());
+
+      if (!comments.length) {
+        emptyEl?.classList.remove("hidden");
+        return;
+      }
+
+      emptyEl?.classList.add("hidden");
+      comments.forEach((c) => {
+        const card = document.createElement("div");
+        card.dataset.commentItem = c.id;
+        card.className = "rounded-xl border border-[#EAE8E0] bg-[#FFFFFF] px-4 py-3.5";
+
+        const header = document.createElement("div");
+        header.className = "flex items-center justify-between gap-2 text-xs";
+
+        const nick = document.createElement("span");
+        nick.className = "font-bold text-[#242424]";
+        nick.textContent = c.nickname || "ななし";
+
+        const date = document.createElement("time");
+        date.className = "font-display text-[11px] text-[#777770]";
+        date.textContent = formatDate(c.createdAt);
+
+        header.appendChild(nick);
+        header.appendChild(date);
+
+        const body = document.createElement("p");
+        body.className = "mt-1.5 whitespace-pre-line text-xs leading-relaxed text-[#464642]";
+        body.textContent = c.message;
+
+        card.appendChild(header);
+        card.appendChild(body);
+        listEl.appendChild(card);
+      });
+    }
+
+    fetch(`/api/comments?gameId=${encodeURIComponent(gameId)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (Array.isArray(data?.comments)) {
+          renderComments(data.comments);
+        }
+      })
+      .catch(() => {});
+
+    msgInput?.addEventListener("input", () => {
+      if (charCountEl) {
+        charCountEl.textContent = `${msgInput.value.length} / 120`;
+      }
+    });
+
+    formEl?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!msgInput || !statusEl || !submitBtn) return;
+
+      const message = msgInput.value.trim();
+      const nickname = nickInput?.value.trim() || "";
+      const website = (formEl.elements.namedItem("website") as HTMLInputElement | null)?.value || "";
+      const isEn = document.documentElement.dataset.lang === "en";
+
+      if (message.length < 2) {
+        statusEl.className = "text-xs font-semibold text-[#FF805D]";
+        statusEl.textContent = isEn ? "Please write at least 2 characters." : "2文字以上で入力してね。";
+        return;
+      }
+
+      submitBtn.disabled = true;
+      statusEl.className = "text-xs font-semibold text-[#777770]";
+      statusEl.textContent = isEn ? "Sending..." : "送信中...";
+
+      try {
+        const res = await fetch("/api/comments", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            kind: "comment",
+            gameId,
+            nickname,
+            message,
+            website,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          statusEl.className = "text-xs font-semibold text-[#FF805D]";
+          statusEl.textContent = data?.error || (isEn ? "Could not send comment." : "送信できませんでした。");
+        } else {
+          msgInput.value = "";
+          if (charCountEl) charCountEl.textContent = "0 / 120";
+          statusEl.className = "text-xs font-semibold text-[#2E7D32]";
+          statusEl.textContent = isEn
+            ? "Thanks! Your note will appear after review."
+            : "ありがとう！管理人の確認後に公開されます。";
+        }
+      } catch {
+        statusEl.className = "text-xs font-semibold text-[#FF805D]";
+        statusEl.textContent = isEn
+          ? "Offline preview mode — comments are active on the live site."
+          : "送信に失敗しました（公開サイト上でご利用ください）。";
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  }
+</script>
