@@ -1,6 +1,7 @@
 const INITIAL_STATS = {
   total: 1240,
   games: {
+    "koneko-daibouken": 42,
     "shinobineko": 58,
     "niksen-forest": 64,
     "salada-da": 186,

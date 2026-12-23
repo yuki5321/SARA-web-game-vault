@@ -1,0 +1,21 @@
+{
+  "id": "koneko-daibouken",
+  "title": "こねこの大冒険",
+  "titleEn": "Kitten's Big Adventure",
+  "shortDescription": "小さなこねこがワクワクする世界へ飛び出す、かわいいブラウザ冒険ゲーム。",
+  "shortDescriptionEn": "Join a plucky little kitten setting out on a bright, whimsical browser adventure.",
+  "description": "ちいさなこねこが大きな世界へ飛び出す、ワクワクいっぱいの冒険ゲーム「こねこの大冒険」！ブラウザーですぐに起動して、スマートフォンでもPCでも気軽に楽しめます。",
+  "descriptionEn": "Set off on a charming journey with a brave little kitten in Kitten's Big Adventure! Playable right in your browser on mobile, tablet, or PC with no sign-up required.",
+  "howToPlay": "【スタート】「▶ ゲームを遊ぶ」ボタンから専用ページを開いて冒険を始めましょう。\n【操作】画面の案内にそって、スマートフォンではタップやスライド、PCではキーボードやマウスでこねこを操作して進みます。",
+  "howToPlayEn": "[Start] Click 'PLAY GAME' to launch the dedicated game page.\n[Controls] Follow the on-screen guide using touch controls on mobile or keyboard/mouse on PC.",
+  "tags": ["冒険", "猫", "アクション", "カジュアル"],
+  "categories": ["quick-play", "challenge", "chill"],
+  "devices": ["mobile", "tablet", "pc"],
+  "author": "Noel",
+  "orientation": "landscape",
+  "aspectRatio": "16/9",
+  "publishedAt": "2026-12-23",
+  "thumbnail": "/games/koneko-daibouken/thumbnail.png",
+  "externalUrl": "https://jazzy-dasik-dbd0fa.netlify.app/",
+  "isNew": true
+}
