@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import {
+  siteConfig,
   VALID_CATEGORY_IDS,
   VALID_DEVICES,
   type CategoryId,
@@ -248,8 +249,18 @@ export function getGames(): Game[] {
     .sort((left, right) => right.publishedAt.localeCompare(left.publishedAt) || left.title.localeCompare(right.title));
 }
 
+export function getInitialPlayCount(gameId: string): number {
+  return siteConfig.initialStats.games[gameId] ?? 100;
+}
+
 export function getFeaturedGame(games: Game[]): Game | undefined {
-  return games.find((g) => g.featured) ?? games[0];
+  if (games.length === 0) return undefined;
+  return [...games].sort(
+    (a, b) =>
+      getInitialPlayCount(b.id) - getInitialPlayCount(a.id) ||
+      b.publishedAt.localeCompare(a.publishedAt) ||
+      a.title.localeCompare(b.title),
+  )[0];
 }
 
 export function getKidIdeaGames(games: Game[]): Game[] {

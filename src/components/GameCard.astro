@@ -10,6 +10,7 @@ const primaryCategory = getCategoryMeta(game.categories[0]);
   <a href={`/games/${game.id}`} class="flex h-full flex-col focus:outline-none">
     <!-- Thumbnail-first Visual -->
     <div
+      data-card-media
       class={`relative w-full overflow-hidden rounded-2xl border border-[#E4E2DA] bg-[#EFECE5] ${
         wide ? "aspect-[4/3] lg:aspect-[21/10]" : "aspect-[4/3]"
       }`}

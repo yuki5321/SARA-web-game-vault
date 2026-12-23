@@ -147,6 +147,8 @@ const canonical = Astro.site ? new URL(normalizedCanonicalPath, Astro.site) : un
             el.textContent = count.toLocaleString("en-US");
           }
         });
+        (window as unknown as { __noelStats?: { total: number; games: Record<string, number> } }).__noelStats = stats;
+        window.dispatchEvent(new CustomEvent("site-stats-updated", { detail: { stats } }));
       }
 
       async function postEvent(

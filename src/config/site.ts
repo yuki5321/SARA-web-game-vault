@@ -36,6 +36,19 @@ export const siteConfig = {
     showAds: false,
     showCounters: true,
   },
+  initialStats: {
+    total: 1240,
+    games: {
+      "pantsman": 312,
+      "cat-vs-alien-mice": 243,
+      "takoyaki-gunkann": 215,
+      "salada-da": 186,
+      "sara-flappy-angel": 178,
+      "niksen-forest": 64,
+      "shinobineko": 58,
+      "koneko-daibouken": 42,
+    } as Record<string, number>,
+  },
   categories: [
     { id: "all", labelEn: "ALL", labelJa: "すべて", accentColor: "#242424" },
     { id: "silly", labelEn: "SILLY", labelJa: "アホゲー", accentColor: "#FF805D" },

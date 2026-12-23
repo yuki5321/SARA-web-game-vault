@@ -3,14 +3,33 @@ import AdBanner from "../components/AdBanner.astro";
 import GameCard from "../components/GameCard.astro";
 import { getCategoryMeta, siteConfig } from "../config/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { getFeaturedGame, getGames, getKidIdeaGames } from "../lib/games";
+import { getFeaturedGame, getGames, getInitialPlayCount, getKidIdeaGames } from "../lib/games";
 
-const games = getGames();
+const rawGames = getGames();
+const games = [...rawGames].sort(
+  (a, b) =>
+    getInitialPlayCount(b.id) - getInitialPlayCount(a.id) ||
+    b.publishedAt.localeCompare(a.publishedAt) ||
+    a.title.localeCompare(b.title),
+);
 const featuredGame = getFeaturedGame(games);
 const kidIdeaGames = getKidIdeaGames(games);
 const featuredCategories = (featuredGame?.categories ?? [])
   .map((id) => getCategoryMeta(id)?.labelEn)
   .filter(Boolean);
+
+const featuredPool = games.map((g) => ({
+  id: g.id,
+  title: g.title,
+  titleEn: g.titleEn,
+  pitch: g.featuredPitch ?? g.shortDescription,
+  pitchEn: g.featuredPitchEn ?? g.shortDescriptionEn,
+  thumbnail: g.thumbnail ?? "",
+  categoriesText: g.categories
+    .map((id) => getCategoryMeta(id)?.labelEn)
+    .filter(Boolean)
+    .join(" / "),
+}));
 
 const surprisePool = games.map((g) => ({
   id: g.id,
@@ -51,49 +70,58 @@ const surprisePool = games.map((g) => ({
     </div>
   </section>
 
-  <!-- FEATURED Spotlight (Visible in First View) -->
+  <!-- FEATURED Spotlight: Automatically displays the #1 Most-Played Game -->
   {featuredGame && (
-    <section class="page-shell pb-14 sm:pb-16" aria-labelledby="featured-heading">
+    <section
+      id="featured-section"
+      data-games-meta={JSON.stringify(featuredPool)}
+      class="page-shell pb-14 sm:pb-16"
+      aria-labelledby="featured-heading"
+    >
       <div class="surface-paper overflow-hidden">
         <div class="grid grid-cols-1 md:grid-cols-12">
           <a
+            data-featured-link
             href={`/games/${featuredGame.id}`}
             class="group relative block aspect-[4/3] overflow-hidden bg-[#EFECE5] md:col-span-6 md:aspect-[4/3] lg:col-span-6"
           >
             {featuredGame.thumbnail && (
               <img
+                data-featured-img
                 src={featuredGame.thumbnail}
                 alt={featuredGame.title}
                 loading="eager"
                 class="editorial-thumb h-full w-full object-cover object-center"
               />
             )}
-            <span class="font-display absolute top-4 left-4 rounded-full bg-[#FFFFFF]/95 px-3 py-1 text-[11px] font-bold tracking-[0.14em] text-[#242424]">
-              FEATURED
+            <span class="font-display absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-[#FFD84D] px-3 py-1 text-[11px] font-bold tracking-[0.12em] text-[#242424]">
+              <span aria-hidden="true">★</span>
+              <span>#1 MOST PLAYED</span>
             </span>
           </a>
 
           <div class="flex flex-col justify-between p-6 sm:p-8 md:col-span-6 lg:col-span-6 lg:p-10">
             <div>
               <div class="flex flex-wrap items-center gap-2">
-                <span class="eyebrow text-[#5271FF]">SPOTLIGHT</span>
-                {featuredCategories.length > 0 && (
-                  <span class="font-display text-[11px] font-medium tracking-wider text-[#777770]">
-                    · {featuredCategories.join(" / ")}
-                  </span>
-                )}
+                <span class="eyebrow text-[#5271FF]">
+                  <span class="lang-ja">いま一番遊ばれているゲーム</span>
+                  <span class="lang-en">MOST PLAYED NOW</span>
+                </span>
+                <span data-featured-cats class="font-display text-[11px] font-medium tracking-wider text-[#777770]">
+                  {featuredCategories.length > 0 ? `· ${featuredCategories.join(" / ")}` : ""}
+                </span>
               </div>
 
               <h2 id="featured-heading" class="mt-3 text-2xl font-extrabold leading-snug tracking-tight text-[#242424] sm:text-3xl">
-                <a href={`/games/${featuredGame.id}`} class="transition-colors hover:text-[#5271FF]">
-                  <span class="lang-ja">{featuredGame.title}</span>
-                  <span class="lang-en font-display">{featuredGame.titleEn}</span>
+                <a data-featured-link href={`/games/${featuredGame.id}`} class="transition-colors hover:text-[#5271FF]">
+                  <span data-featured-title-ja class="lang-ja">{featuredGame.title}</span>
+                  <span data-featured-title-en class="lang-en font-display">{featuredGame.titleEn}</span>
                 </a>
               </h2>
 
               <p class="mt-3 text-sm leading-7 text-[#777770]">
-                <span class="lang-ja">{featuredGame.featuredPitch ?? featuredGame.shortDescription}</span>
-                <span class="lang-en">{featuredGame.featuredPitchEn ?? featuredGame.shortDescriptionEn}</span>
+                <span data-featured-pitch-ja class="lang-ja">{featuredGame.featuredPitch ?? featuredGame.shortDescription}</span>
+                <span data-featured-pitch-en class="lang-en">{featuredGame.featuredPitchEn ?? featuredGame.shortDescriptionEn}</span>
               </p>
             </div>
 
@@ -102,17 +130,17 @@ const surprisePool = games.map((g) => ({
                 <div class="inline-flex items-center gap-2 text-xs text-[#777770]">
                   <span class="size-2 rounded-full bg-[#A8DDA8]" aria-hidden="true"></span>
                   <span class="lang-ja">
-                    <strong class="font-display font-bold tabular-nums text-[#242424]" data-play-count={featuredGame.id}>---</strong>人がプレイ
+                    <strong data-featured-count class="font-display font-bold tabular-nums text-[#242424]" data-play-count={featuredGame.id}>---</strong>人がプレイ
                   </span>
                   <span class="lang-en">
-                    <strong class="font-display font-bold tabular-nums text-[#242424]" data-play-count={featuredGame.id}>---</strong> plays
+                    <strong data-featured-count class="font-display font-bold tabular-nums text-[#242424]" data-play-count={featuredGame.id}>---</strong> plays
                   </span>
                 </div>
               ) : (
                 <span class="font-display text-xs font-medium text-[#777770]">FREE · BROWSER</span>
               )}
 
-              <a href={`/games/${featuredGame.id}`} class="btn-blue">
+              <a data-featured-link href={`/games/${featuredGame.id}`} class="btn-blue">
                 <span>PLAY NOW</span>
                 <span aria-hidden="true">→</span>
               </a>
@@ -175,6 +203,7 @@ const surprisePool = games.map((g) => ({
           return (
             <div
               class={`game-entry ${isLeadWide ? "lg:col-span-2" : ""}`}
+              data-game-id={game.id}
               data-categories={game.categories.join("|")}
               data-lead-wide={isLeadWide ? "true" : "false"}
             >
@@ -361,26 +390,38 @@ const surprisePool = games.map((g) => ({
   <script>
     // 1. Category Filter Logic
     const filterButtons = document.querySelectorAll<HTMLButtonElement>("[data-category-filter]");
-    const gameEntries = document.querySelectorAll<HTMLElement>(".game-entry");
+    const gameGrid = document.querySelector<HTMLElement>("#game-grid");
     const countLabel = document.querySelector<HTMLElement>("#visible-game-count");
     const emptyMessage = document.querySelector<HTMLElement>("#no-games-message");
+    let currentCategory = "all";
+
+    function applyLeadWideLayout() {
+      const entries = Array.from(document.querySelectorAll<HTMLElement>(".game-entry"));
+      const shouldUseWide = currentCategory === "all" && entries.length >= 4;
+      entries.forEach((entry, idx) => {
+        const isFirst = idx === 0;
+        entry.dataset.leadWide = isFirst ? "true" : "false";
+        entry.classList.toggle("lg:col-span-2", shouldUseWide && isFirst);
+        const media = entry.querySelector<HTMLElement>("[data-card-media]");
+        if (media) {
+          media.classList.toggle("lg:aspect-[21/10]", shouldUseWide && isFirst);
+        }
+      });
+    }
 
     filterButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
-        const selected = btn.dataset.categoryFilter ?? "all";
+        currentCategory = btn.dataset.categoryFilter ?? "all";
         let visibleCount = 0;
 
-        gameEntries.forEach((entry) => {
+        document.querySelectorAll<HTMLElement>(".game-entry").forEach((entry) => {
           const categories = (entry.dataset.categories ?? "").split("|");
-          const isVisible = selected === "all" || categories.includes(selected);
+          const isVisible = currentCategory === "all" || categories.includes(currentCategory);
           entry.hidden = !isVisible;
           if (isVisible) visibleCount += 1;
-
-          // Keep wide span on first card only when viewing ALL
-          if (entry.dataset.leadWide === "true") {
-            entry.classList.toggle("lg:col-span-2", selected === "all");
-          }
         });
+
+        applyLeadWideLayout();
 
         if (countLabel) {
           countLabel.textContent = `(${visibleCount})`;
@@ -399,6 +440,82 @@ const surprisePool = games.map((g) => ({
 
         emptyMessage?.classList.toggle("hidden", visibleCount > 0);
       });
+    });
+
+    // 2. Dynamic Most-Played Spotlight & Grid Ordering
+    interface FeaturedMeta {
+      id: string;
+      title: string;
+      titleEn: string;
+      pitch: string;
+      pitchEn: string;
+      thumbnail: string;
+      categoriesText: string;
+    }
+
+    const featuredSection = document.querySelector<HTMLElement>("#featured-section");
+    const featuredMetas: FeaturedMeta[] = featuredSection?.dataset.gamesMeta
+      ? JSON.parse(featuredSection.dataset.gamesMeta)
+      : [];
+
+    function syncMostPlayedTop(stats?: { total: number; games: Record<string, number> }) {
+      if (!stats?.games || featuredMetas.length === 0) return;
+
+      const sortedMetas = [...featuredMetas].sort((a, b) => {
+        const countDiff = (stats.games[b.id] ?? 0) - (stats.games[a.id] ?? 0);
+        return countDiff;
+      });
+
+      const topGame = sortedMetas[0];
+      if (topGame && featuredSection) {
+        const topCount = stats.games[topGame.id] ?? 100;
+        featuredSection.querySelectorAll<HTMLAnchorElement>("[data-featured-link]").forEach((a) => {
+          a.href = `/games/${topGame.id}`;
+        });
+        const img = featuredSection.querySelector<HTMLImageElement>("[data-featured-img]");
+        if (img && topGame.thumbnail) {
+          img.src = topGame.thumbnail;
+          img.alt = topGame.title;
+        }
+        const catsEl = featuredSection.querySelector<HTMLElement>("[data-featured-cats]");
+        if (catsEl) {
+          catsEl.textContent = topGame.categoriesText ? `· ${topGame.categoriesText}` : "";
+        }
+        const titleJaEl = featuredSection.querySelector<HTMLElement>("[data-featured-title-ja]");
+        if (titleJaEl) titleJaEl.textContent = topGame.title;
+        const titleEnEl = featuredSection.querySelector<HTMLElement>("[data-featured-title-en]");
+        if (titleEnEl) titleEnEl.textContent = topGame.titleEn;
+        const pitchJaEl = featuredSection.querySelector<HTMLElement>("[data-featured-pitch-ja]");
+        if (pitchJaEl) pitchJaEl.textContent = topGame.pitch;
+        const pitchEnEl = featuredSection.querySelector<HTMLElement>("[data-featured-pitch-en]");
+        if (pitchEnEl) pitchEnEl.textContent = topGame.pitchEn;
+
+        featuredSection.querySelectorAll<HTMLElement>("[data-featured-count]").forEach((el) => {
+          el.dataset.playCount = topGame.id;
+          el.textContent = topCount.toLocaleString("en-US");
+        });
+      }
+
+      // Re-order ALL GAMES grid by live play count descending
+      if (gameGrid) {
+        const entries = Array.from(gameGrid.querySelectorAll<HTMLElement>(".game-entry"));
+        entries.sort((a, b) => {
+          const idA = a.dataset.gameId ?? "";
+          const idB = b.dataset.gameId ?? "";
+          return (stats.games[idB] ?? 0) - (stats.games[idA] ?? 0);
+        });
+        entries.forEach((entry) => gameGrid.appendChild(entry));
+        applyLeadWideLayout();
+      }
+    }
+
+    const initialGlobalStats = (window as unknown as { __noelStats?: { total: number; games: Record<string, number> } }).__noelStats;
+    if (initialGlobalStats) {
+      syncMostPlayedTop(initialGlobalStats);
+    }
+    window.addEventListener("site-stats-updated", (event) => {
+      const custom = event as CustomEvent<{ stats: { total: number; games: Record<string, number> } }>;
+      syncMostPlayedTop(custom.detail?.stats);
     });
 
     // 2. SURPRISE ME Random Picker
